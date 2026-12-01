@@ -129,8 +129,14 @@ h2:first-child{margin-top:0}
 .wcard .prompt.jp{font-size:58px}
 .wcard .task{font-size:13px;color:var(--sub);margin-top:2px}
 .wcard .ans{font-size:18px;font-weight:700;margin-top:6px;min-height:26px;color:var(--ok)}
-.pad{position:relative;width:100%;max-width:380px;margin:0 auto 10px;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
-.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.note{display:grid;gap:8px;margin:0 auto 10px;max-width:380px}
+.note.c1{grid-template-columns:1fr}.note.c2{grid-template-columns:1fr 1fr}.note.c3{grid-template-columns:repeat(3,1fr)}
+.ncell{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.note.c1 .ncell{border-radius:18px}
+.ncell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ncell .ni{position:absolute;top:3px;left:7px;font-size:10px;color:var(--sub);pointer-events:none}
+.reps{display:flex;flex-wrap:wrap;gap:6px}
+.reps .chip{min-width:40px;justify-content:center;padding:6px 0;min-height:34px}
 .wtools{display:flex;gap:8px;margin-bottom:8px}
 .wtools .btn{flex:1;min-height:44px;font-size:14px;padding:8px 6px}
 .wrongs{display:flex;flex-wrap:wrap;gap:8px}
@@ -483,7 +489,7 @@ const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans
 
 /* ════════════════ 저장소 (localStorage) ════════════════ */
 const KEY='jp-study-v1';
-const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',write:{script:'h',dir:'ko2jp',trace:false}}};
+const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 function load(){
@@ -504,7 +510,7 @@ function applyTheme(){
   if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;
   const dark=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
   const m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=dark?'#1c1d21':'#c0392b';
-  try{if(W.canvas)drawPad()}catch(e){}
+  try{W.cells.forEach(drawCell)}catch(e){}
 }
 applyTheme();
 if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme)}catch(e){}
@@ -712,25 +718,28 @@ function openKana(h){
 }
 
 /* ════════════════ 쓰기 연습 ════════════════ */
-const W={active:false,range:{type:'g',g:'sei'},queue:[],i:0,revealed:false,ok:0,wrong:[],strokes:[],cur:null,canvas:null,ctx:null,guide:null,guideJp:true};
+const W={active:false,range:{type:'g',g:'sei'},queue:[],i:0,revealed:false,ok:0,wrong:[],cells:[],last:null,guide:null,guideJp:true};
 const WS=()=>S.settings.write;
 const DIR_LABEL={ko2jp:'한글 → 일어',jp2ko:'일어 → 한글',mix:'섞어서'}, SCRIPT_LABEL={h:'히라가나',k:'가타카나',b:'히라+가타'};
 function rangeItems(){const r=W.range;if(r.type==='sel')return r.items;return r.g==='all'?KANA_ALL:KANA_ALL.filter(x=>x.g===r.g)}
 function rangeLabel(){const r=W.range;return r.type==='sel'?`고른 글자 ${r.items.length}개`:`${r.g==='all'?'전체':GROUP_NAMES[r.g]} ${rangeItems().length}개`}
 function renderWriteSetup(){
-  const w=WS(), n=rangeItems().length, total=n*(w.script==='b'?2:1);
+  const w=WS(), n=rangeItems().length, total=n*(w.script==='b'?2:1), note=w.mode==='note';
   const seg=(key,opts)=>`<div class="seg" data-wseg="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${w[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
   $('#write-body').innerHTML=`<div class="card wsetup">
     <div class="opt"><div class="lbl">연습 범위 · <b style="color:var(--text)">${rangeLabel()}</b></div>
       <div class="chips wrap" style="padding-bottom:0">${[['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음'],['all','전체']]
         .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
         <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">표에서 직접 고르기…</button></div></div>
+    <div class="opt"><div class="lbl">쓰기 방식</div>${seg('mode',[['card','카드 (글자당 1번)'],['note','노트 (여러 번)']])}
+      ${note?`<div class="lbl" style="margin-top:10px">한 글자당 쓰는 횟수 · <b style="color:var(--text)">${w.reps}번</b></div>
+      <div class="reps">${[1,2,3,4,5,6,7,8,9,10].map(r=>`<button class="chip ${w.reps===r?'on':''}" data-wrep="${r}">${r}</button>`).join('')}</div>`:''}</div>
     <div class="opt"><div class="lbl">글자</div>${seg('script',[['h','히라가나'],['k','가타카나'],['b','둘 다']])}</div>
     <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}
       <div class="sub" style="margin-top:6px">${w.dir==='ko2jp'?'한글 발음(아)을 보고 가나(あ)를 씁니다':w.dir==='jp2ko'?'가나(あ)를 보고 한글 발음(아)을 씁니다':'두 방향이 무작위로 섞여 나옵니다'}</div></div>
     <div class="set" style="border:0;padding:4px 0 0"><div><div class="t">보고 따라 쓰기</div><div class="d">정답 글자를 처음부터 연하게 보여줍니다 (채점 없음)</div></div><button class="sw ${w.trace?'on':''}" data-wtrace></button></div>
   </div>
-  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${total}문제)</button>
+  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${note?`${total}글자 × ${w.reps}번`:`${total}문제`})</button>
   <div class="sub" style="text-align:center;margin-top:10px">손가락이나 펜으로 칸에 직접 씁니다 · 정답 보기 후 맞았는지 스스로 표시하면 틀린 글자가 복습 목록에 남습니다</div>`;
 }
 function startWrite(items,queue){
@@ -751,31 +760,36 @@ function renderWrite(){
   const dup=ko2jp?KANA_ALL.filter(y=>y.ko===it.x.ko&&y!==it.x):[];
   const hint=ko2jp?`${scriptName}로 쓰세요 <span class="sub">(${it.x.r})</span>${dup.length?` · ${GROUP_NAMES[it.x.g]} <span class="jp">${it.x.rowKey}</span>행`:''}`:`한글 발음을 쓰세요 <span class="sub">(${scriptName})</span>`;
   const shown=W.revealed||w.trace;
+  const reps=w.mode==='note'?Math.min(10,Math.max(1,w.reps|0)):1, cols=reps<=2?reps:3;
   const ansHtml=shown?`정답: ${esc(answer)}${!ko2jp?` <span class="sub">(${it.x.r})</span>`:''}${dup.length?` <span class="sub">같은 발음: ${dup.map(y=>kanaChar(y,it.s)).join(', ')}</span>`:''}`:'';
-  $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
+  $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${reps>1?` · 노트 ${reps}번`:''}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
     <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
     <div class="wcard"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div></div>
-    <div class="pad"><canvas id="pad"></canvas></div>
+    <div class="note c${cols}">${Array.from({length:reps},(_,i)=>`<div class="ncell"><canvas data-ci="${i}"></canvas>${reps>1?`<span class="ni">${i+1}</span>`:''}</div>`).join('')}</div>
     <div class="wtools"><button class="btn" data-wa="undo">↶ 한 획</button><button class="btn" data-wa="clear">지우기</button><button class="btn" data-wa="speak">🔊</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
     ${shown
       ?(w.trace?'<div class="wtools"><button class="btn primary" data-wa="next">다음 ▶</button></div>'
                :'<div class="wtools"><button class="btn bad" data-wa="bad">❌ 틀렸어요</button><button class="btn ok" data-wa="good">✅ 맞았어요</button></div>')
       :'<div class="wtools"><button class="btn" data-wa="skip">건너뛰기 ▶</button></div>'}
     <div class="row" style="margin-top:4px"><button class="btn sm" data-wa="quit">그만두기</button><span class="sub grow" style="text-align:right">${w.trace?'':`맞음 ${W.ok} · 틀림 ${W.wrong.length}`}</span></div>`;
-  setupPad(shown?answer:null,ko2jp);
+  setupPads(shown?answer:null,ko2jp);
 }
-/* 손글씨 캔버스 */
-function setupPad(guide,guideJp){
-  const c=$('#pad'); W.canvas=c; W.ctx=c.getContext('2d'); W.guide=guide; W.guideJp=guideJp; W.strokes=[]; W.cur=null;
+/* 손글씨 캔버스 (카드: 칸 1개 · 노트: 칸 여러 개) */
+function makeCell(c){
+  const cell={canvas:c,ctx:c.getContext('2d'),strokes:[],cur:null};
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
-  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}W.cur=[pt(e)];W.strokes.push(W.cur);drawPad()};
-  c.onpointermove=e=>{if(!W.cur)return;e.preventDefault();W.cur.push(pt(e));drawPad()};
-  c.onpointerup=c.onpointercancel=c.onpointerleave=()=>{W.cur=null};
-  resizePad();
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}cell.cur=[pt(e)];cell.strokes.push(cell.cur);W.last=cell;drawCell(cell)};
+  c.onpointermove=e=>{if(!cell.cur)return;e.preventDefault();cell.cur.push(pt(e));drawCell(cell)};
+  c.onpointerup=c.onpointercancel=c.onpointerleave=()=>{cell.cur=null};
+  return cell;
 }
-function resizePad(){const c=W.canvas;if(!c||!c.isConnected)return;const dpr=window.devicePixelRatio||1;const s=c.parentElement.clientWidth||300;c.width=Math.round(s*dpr);c.height=Math.round(s*dpr);drawPad()}
-function drawPad(){
-  const c=W.canvas,ctx=W.ctx; if(!c||!ctx)return; const s=c.width;
+function setupPads(guide,guideJp){W.guide=guide;W.guideJp=guideJp;W.last=null;W.cells=$$('#write-body canvas').map(makeCell);resizePads()}
+function resizePads(){
+  const dpr=window.devicePixelRatio||1;
+  W.cells.forEach(cell=>{const c=cell.canvas;if(!c.isConnected)return;const s=c.parentElement.clientWidth||100;c.width=Math.round(s*dpr);c.height=Math.round(s*dpr);drawCell(cell)});
+}
+function drawCell(cell){
+  const c=cell.canvas,ctx=cell.ctx; if(!c||!ctx)return; const s=c.width, dpr=window.devicePixelRatio||1;
   const cs=getComputedStyle(document.documentElement), col=v=>cs.getPropertyValue(v).trim();
   ctx.clearRect(0,0,s,s);
   ctx.save(); ctx.strokeStyle=col('--line'); ctx.lineWidth=Math.max(1,s/400); ctx.setLineDash([s/60,s/60]);
@@ -785,15 +799,15 @@ function drawPad(){
     const len=[...W.guide].length; ctx.font=`500 ${len>1?s*.5:s*.74}px ${W.guideJp?JP_FONT:KO_FONT}`;
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(W.guide,s/2,s/2+s*.02); ctx.restore();
   }
-  ctx.save(); ctx.strokeStyle=col('--text'); ctx.lineWidth=s/40; ctx.lineCap='round'; ctx.lineJoin='round';
-  for(const st of W.strokes){
+  ctx.save(); ctx.strokeStyle=col('--text'); ctx.lineWidth=Math.max(s/40,4*dpr); ctx.lineCap='round'; ctx.lineJoin='round';
+  for(const st of cell.strokes){
     ctx.beginPath(); st.forEach(([x,y],i)=>i?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));
     if(st.length===1)ctx.lineTo(st[0][0]*s+.1,st[0][1]*s);
     ctx.stroke();
   }
   ctx.restore();
 }
-window.addEventListener('resize',()=>{if(cur==='write')resizePad()});
+window.addEventListener('resize',()=>{if(cur==='write')resizePads()});
 function nextW(ok){
   const it=W.queue[W.i];
   if(ok===true){W.ok++;if(S.wrong[it.x.id]){S.wrong[it.x.id]--;if(S.wrong[it.x.id]<=0)delete S.wrong[it.x.id]}save()}
@@ -803,7 +817,7 @@ function nextW(ok){
 }
 function finishWrite(){
   W.active=false; const n=W.queue.length, w=WS(), trace=w.trace;
-  addLog({k:'write',m:trace?'따라 쓰기':'쓰기 연습',x:`${rangeLabel()} · ${DIR_LABEL[w.dir]} · ${SCRIPT_LABEL[w.script]}${W.retry?' · 틀린 것 다시':''}`,
+  addLog({k:'write',m:trace?'따라 쓰기':'쓰기 연습',x:`${rangeLabel()} · ${DIR_LABEL[w.dir]} · ${SCRIPT_LABEL[w.script]}${w.mode==='note'?` · 노트 ${w.reps}번`:''}${W.retry?' · 틀린 것 다시':''}`,
     c:trace?null:W.ok,n,w:W.wrong.map(it=>kanaChar(it.x,it.s)+' '+it.x.ko),p:W.queue.map(it=>kanaChar(it.x,it.s))});
   const pct=n?Math.round(W.ok/n*100):0;
   $('#write-body').innerHTML=`<div class="card" style="text-align:center"><div class="sub">쓰기 연습 · ${rangeLabel()}</div>
@@ -818,6 +832,7 @@ $('#scr-write').addEventListener('click',e=>{
   const seg=e.target.closest('[data-wseg] button');
   if(seg){S.settings.write[seg.closest('[data-wseg]').dataset.wseg]=seg.dataset.v;save();renderWriteSetup();return}
   if(e.target.closest('[data-wtrace]')){S.settings.write.trace=!S.settings.write.trace;save();renderWriteSetup();return}
+  const rep=e.target.closest('[data-wrep]'); if(rep){S.settings.write.reps=+rep.dataset.wrep;save();renderWriteSetup();return}
   const wr=e.target.closest('[data-wr]');
   if(wr){
     const g=wr.dataset.wr;
@@ -826,10 +841,10 @@ $('#scr-write').addEventListener('click',e=>{
   }
   const b=e.target.closest('[data-wa]'); if(!b)return; const a=b.dataset.wa;
   if(a==='start')startWrite();
-  else if(a==='undo'){W.strokes.pop();W.cur=null;drawPad()}
-  else if(a==='clear'){W.strokes=[];W.cur=null;drawPad()}
+  else if(a==='undo'){const cell=(W.last&&W.last.strokes.length?W.last:W.cells.slice().reverse().find(c=>c.strokes.length));if(cell){cell.strokes.pop();cell.cur=null;drawCell(cell)}}
+  else if(a==='clear'){W.cells.forEach(c=>{c.strokes=[];c.cur=null;drawCell(c)});W.last=null}
   else if(a==='speak'){const it=W.queue[W.i];if(it)speak(kanaChar(it.x,it.s),true)}
-  else if(a==='reveal'){const keep=W.strokes;W.revealed=true;renderWrite();W.strokes=keep;drawPad();const it=W.queue[W.i];speak(kanaChar(it.x,it.s))}
+  else if(a==='reveal'){const keep=W.cells.map(c=>c.strokes);W.revealed=true;renderWrite();W.cells.forEach((c,i)=>{c.strokes=keep[i]||[];drawCell(c)});const it=W.queue[W.i];speak(kanaChar(it.x,it.s))}
   else if(a==='skip'||a==='next')nextW(null);
   else if(a==='good')nextW(true);
   else if(a==='bad')nextW(false);
