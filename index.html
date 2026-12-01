@@ -166,6 +166,25 @@ h2:first-child{margin-top:0}
 .fc .ex .exko{margin-top:2px}
 .vl .exl{font-size:12px;color:var(--text);margin-top:4px;line-height:1.35;padding-top:4px;border-top:1px dashed var(--line)}
 .vl .exl .sub{font-size:11px}
+/* 회화 (질문→답) */
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px 10px;margin-bottom:10px;box-shadow:var(--shadow)}
+.trow{display:flex;gap:8px;align-items:flex-start}
+.trow+.trow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.trow .tag{flex:0 0 22px;height:22px;border-radius:7px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.trow.q .tag{background:var(--accent-soft);color:var(--accent)}
+.trow.a .tag{background:var(--ok-soft);color:var(--ok)}
+.tbody{flex:1;min-width:0}
+.tjp{font-size:18px;font-weight:600;line-height:1.3}
+.tko{font-size:13px;margin-top:3px}
+.trow .exr{margin:3px 0 1px}
+.trow .ruby{font-size:12px;justify-content:flex-start}
+.tspk{flex:0 0 auto;font-size:18px;padding:4px 6px;border-radius:8px;line-height:1}
+.trow.a.hid{cursor:pointer}
+.trow.a.hid .tbody{color:var(--sub);font-size:13px;padding:5px 0;font-weight:600}
+[data-layout="pad"] .tjp{font-size:22px}
+[data-layout="pad"] .tko{font-size:15px}
+[data-layout="pad"] .trow .ruby{font-size:14px}
+[data-layout="pad"] .tspk{font-size:22px}
 /* 가나 위 · 독음 아래 (단어별) */
 .ruby{display:inline-flex;flex-wrap:wrap;justify-content:center;column-gap:9px;row-gap:3px;vertical-align:top}
 .ruby .rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
@@ -344,8 +363,9 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
     <button class="btn" data-nav="kana"><span>문자 표</span><small class="jp">あ・ア 청음·탁음·반탁음·요음</small></button>
     <button class="btn" data-q="hira"><span>히라가나 퀴즈</span><small class="jp">あいうえお</small></button>
     <button class="btn" data-q="kata"><span>가타카나 퀴즈</span><small class="jp">アイウエオ</small></button>
-    <button class="btn" data-q="vko"><span>단어 퀴즈</span><small>일본어 → 뜻</small></button>
     <button class="btn" data-nav="vocab"><span>단어 카드</span><small>플래시카드 학습</small></button>
+    <button class="btn" data-talk="1"><span>💬 회화 문장</span><small>질문 → 답, 상황별</small></button>
+    <button class="btn" data-q="vko"><span>단어 퀴즈</span><small>일본어 → 뜻</small></button>
   </div>
   <div id="home-weak" style="margin-top:10px"></div>
   <div class="h2row"><h2>최근 기록</h2><button class="btn link" data-nav="log">전체 기록 보기 ›</button></div>
@@ -370,7 +390,7 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 <section class="screen" id="scr-vocab">
   <div class="chips" id="v-chips"></div>
   <div class="row" style="margin-bottom:10px">
-    <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button></div>
+    <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button><button data-m="talk">회화</button></div>
     <button class="chip" id="v-unk">모르는 것만</button>
     <button class="chip" id="v-shf" title="섞기">🔀</button>
   </div>
@@ -1330,6 +1350,109 @@ const WORDS=VOCAB.map(([jp,kana,ko,cat,yomi,ex])=>{
 });
 const CATS=[...new Set(WORDS.map(w=>w.cat))];
 const readOf=w=>w.kana.split('/')[0].replace(/[〜~]/g,'').trim();
+
+/* ════════════════════════════════════════════
+   데이터 ④ 회화 문장 (질문 → 답)  형식: [분류, '질문|읽기|뜻', '답|읽기|뜻']
+   읽기는 단어·조사 사이를 띄어 씁니다 (독음이 단어별로 아래에 붙음)
+   ════════════════════════════════════════════ */
+const DIALOGS=[
+ // 인사·소개
+ ['인사·소개','お名前は何ですか|おなまえ は なん です か|성함이 어떻게 되세요?','キムと申します|キム と もうします|김이라고 합니다'],
+ ['인사·소개','どこから来ましたか|どこ から きました か|어디에서 오셨어요?','韓国から来ました|かんこく から きました|한국에서 왔습니다'],
+ ['인사·소개','お仕事は何ですか|おしごと は なん です か|직업이 뭐예요?','会社員です|かいしゃいん です|회사원입니다'],
+ ['인사·소개','日本語が話せますか|にほんご が はなせます か|일본어 할 수 있어요?','少しだけ話せます|すこし だけ はなせます|조금만 할 수 있어요'],
+ ['인사·소개','日本は初めてですか|にほん は はじめて です か|일본은 처음이세요?','はい、初めてです|はい はじめて です|네, 처음입니다'],
+ ['인사·소개','お元気ですか|おげんき です か|잘 지내세요?','はい、元気です。あなたは？|はい げんき です あなた は|네, 잘 지내요. 당신은요?'],
+ ['인사·소개','趣味は何ですか|しゅみ は なん です か|취미가 뭐예요?','旅行と音楽です|りょこう と おんがく です|여행과 음악입니다'],
+ ['인사·소개','何歳ですか|なんさい です か|몇 살이에요?','三十五歳です|さんじゅうごさい です|35살입니다'],
+ ['인사·소개','家族は何人ですか|かぞく は なんにん です か|가족은 몇 명이에요?','四人家族です|よにん かぞく です|네 식구입니다'],
+ // 식당
+ ['식당','何名様ですか|なんめいさま です か|몇 분이세요?','二人です|ふたり です|두 명입니다'],
+ ['식당','ご注文はお決まりですか|ごちゅうもん は おきまり です か|주문은 정하셨어요?','ラーメンを一つお願いします|ラーメン を ひとつ おねがいします|라멘 하나 부탁합니다'],
+ ['식당','おすすめは何ですか|おすすめ は なん です か|추천 메뉴는 뭐예요?','今日の定食がおすすめです|きょう の ていしょく が おすすめ です|오늘의 정식을 추천합니다'],
+ ['식당','辛いですか|からい です か|매워요?','少し辛いです|すこし からい です|조금 맵습니다'],
+ ['식당','お飲み物はいかがですか|おのみもの は いかが です か|음료는 어떻게 하시겠어요?','お水で大丈夫です|おみず で だいじょうぶ です|물이면 됩니다'],
+ ['식당','禁煙席と喫煙席、どちらがいいですか|きんえんせき と きつえんせき どちら が いい です か|금연석과 흡연석 중 어느 쪽이 좋으세요?','禁煙席でお願いします|きんえんせき で おねがいします|금연석으로 부탁합니다'],
+ ['식당','お会計は一緒でいいですか|おかいけい は いっしょ で いい です か|계산은 같이 해도 될까요?','別々にお願いします|べつべつ に おねがいします|따로따로 부탁합니다'],
+ ['식당','カードは使えますか|カード は つかえます か|카드 쓸 수 있어요?','はい、使えます|はい つかえます|네, 쓸 수 있습니다'],
+ ['식당','持ち帰りはできますか|もちかえり は できます か|포장 되나요?','はい、できますよ|はい できます よ|네, 됩니다'],
+ ['식당','おいしかったですか|おいしかった です か|맛있었어요?','はい、とてもおいしかったです|はい とても おいしかった です|네, 아주 맛있었어요'],
+ // 편의점
+ ['편의점','袋はご利用ですか|ふくろ は ごりよう です か|봉지 필요하세요?','いいえ、結構です|いいえ けっこう です|아니요, 괜찮습니다'],
+ ['편의점','お弁当は温めますか|おべんとう は あたためます か|도시락 데워 드릴까요?','はい、お願いします|はい おねがいします|네, 부탁합니다'],
+ ['편의점','お箸はお付けしますか|おはし は おつけ します か|젓가락 넣어 드릴까요?','はい、一つください|はい ひとつ ください|네, 하나 주세요'],
+ ['편의점','ポイントカードはお持ちですか|ポイントカード は おもち です か|포인트 카드 있으세요?','いいえ、ありません|いいえ ありません|아니요, 없습니다'],
+ ['편의점','お支払いはどうされますか|おしはらい は どう されます か|결제는 어떻게 하시겠어요?','カードでお願いします|カード で おねがいします|카드로 부탁합니다'],
+ ['편의점','これはいくらですか|これ は いくら です か|이건 얼마예요?','税込で百五十円です|ぜいこみ で ひゃくごじゅうえん です|세금 포함 150엔입니다'],
+ ['편의점','ATMはありますか|エーティーエム は あります か|ATM 있어요?','はい、奥にあります|はい おく に あります|네, 안쪽에 있습니다'],
+ ['편의점','レシートはいりますか|レシート は いります か|영수증 필요하세요?','はい、ください|はい ください|네, 주세요'],
+ // 쇼핑
+ ['쇼핑','何かお探しですか|なにか おさがし です か|뭐 찾으시는 거 있으세요?','見るだけです|みる だけ です|그냥 보는 거예요'],
+ ['쇼핑','試着してもいいですか|しちゃく しても いい です か|입어 봐도 될까요?','はい、どうぞ|はい どうぞ|네, 그러세요'],
+ ['쇼핑','他の色はありますか|ほか の いろ は あります か|다른 색 있어요?','黒と白があります|くろ と しろ が あります|검정과 흰색이 있습니다'],
+ ['쇼핑','もっと大きいサイズはありますか|もっと おおきい サイズ は あります か|더 큰 사이즈 있어요?','少々お待ちください|しょうしょう おまち ください|잠시만 기다려 주세요'],
+ ['쇼핑','免税できますか|めんぜい できます か|면세 되나요?','はい、パスポートをお願いします|はい パスポート を おねがいします|네, 여권 부탁합니다'],
+ ['쇼핑','割引はありますか|わりびき は あります か|할인 있어요?','今日は二割引です|きょう は にわりびき です|오늘은 20% 할인입니다'],
+ ['쇼핑','プレゼント用に包めますか|プレゼントよう に つつめます か|선물용으로 포장되나요?','はい、無料でできます|はい むりょう で できます|네, 무료로 됩니다'],
+ ['쇼핑','どれにしますか|どれ に します か|어느 것으로 하시겠어요?','これにします|これ に します|이걸로 할게요'],
+ // 교통·길
+ ['교통·길','駅はどこですか|えき は どこ です か|역은 어디예요?','この道をまっすぐ行ってください|この みち を まっすぐ いって ください|이 길을 똑바로 가세요'],
+ ['교통·길','ここから遠いですか|ここ から とおい です か|여기서 멀어요?','歩いて五分ぐらいです|あるいて ごふん ぐらい です|걸어서 5분 정도입니다'],
+ ['교통·길','この電車は東京へ行きますか|この でんしゃ は とうきょう へ いきます か|이 전철 도쿄로 가나요?','はい、行きます|はい いきます|네, 갑니다'],
+ ['교통·길','どこで乗り換えますか|どこ で のりかえます か|어디서 갈아타요?','新宿で乗り換えてください|しんじゅく で のりかえて ください|신주쿠에서 갈아타세요'],
+ ['교통·길','次のバスは何時ですか|つぎ の バス は なんじ です か|다음 버스는 몇 시예요?','十時十五分です|じゅうじ じゅうごふん です|10시 15분입니다'],
+ ['교통·길','空港までいくらですか|くうこう まで いくら です か|공항까지 얼마예요?','三千円ぐらいです|さんぜんえん ぐらい です|3천 엔 정도입니다'],
+ ['교통·길','タクシー乗り場はどこですか|タクシー のりば は どこ です か|택시 타는 곳은 어디예요?','出口を出て右です|でぐち を でて みぎ です|출구로 나가서 오른쪽입니다'],
+ ['교통·길','切符はどこで買えますか|きっぷ は どこ で かえます か|표는 어디서 살 수 있어요?','あの機械で買えます|あの きかい で かえます|저 기계에서 살 수 있습니다'],
+ ['교통·길','何番ホームですか|なんばん ホーム です か|몇 번 승강장이에요?','三番ホームです|さんばん ホーム です|3번 승강장입니다'],
+ ['교통·길','ここで降りますか|ここ で おります か|여기서 내려요?','いいえ、次の駅です|いいえ つぎ の えき です|아니요, 다음 역입니다'],
+ // 호텔
+ ['호텔','予約はされていますか|よやく は されて います か|예약하셨어요?','はい、キムで予約しています|はい キム で よやく して います|네, 김으로 예약했습니다'],
+ ['호텔','朝食は何時からですか|ちょうしょく は なんじ から です か|조식은 몇 시부터예요?','七時から十時までです|しちじ から じゅうじ まで です|7시부터 10시까지입니다'],
+ ['호텔','チェックアウトは何時ですか|チェックアウト は なんじ です か|체크아웃은 몇 시예요?','十一時です|じゅういちじ です|11시입니다'],
+ ['호텔','Wi-Fiのパスワードは何ですか|ワイファイ の パスワード は なん です か|와이파이 비밀번호가 뭐예요?','こちらに書いてあります|こちら に かいて あります|여기에 적혀 있습니다'],
+ ['호텔','荷物を預けてもいいですか|にもつ を あずけても いい です か|짐을 맡겨도 될까요?','はい、こちらでお預かりします|はい こちら で おあずかり します|네, 여기서 맡아 드리겠습니다'],
+ ['호텔','部屋は何階ですか|へや は なんがい です か|방은 몇 층이에요?','八階です|はっかい です|8층입니다'],
+ ['호텔','タオルをもう一枚もらえますか|タオル を もう いちまい もらえます か|수건 한 장 더 받을 수 있을까요?','はい、すぐお持ちします|はい すぐ おもち します|네, 바로 가져다 드리겠습니다'],
+ ['호텔','エアコンがつかないんですが|エアコン が つかない ん です が|에어컨이 안 켜지는데요','確認しますので、少々お待ちください|かくにん します ので しょうしょう おまち ください|확인해 볼 테니 잠시만 기다려 주세요'],
+ // 관광
+ ['관광','観光案内所はどこですか|かんこう あんないじょ は どこ です か|관광 안내소는 어디예요?','駅の中にあります|えき の なか に あります|역 안에 있습니다'],
+ ['관광','おすすめの観光地はありますか|おすすめ の かんこうち は あります か|추천 관광지 있어요?','清水寺がおすすめです|きよみずでら が おすすめ です|기요미즈데라를 추천합니다'],
+ ['관광','写真を撮ってもらえますか|しゃしん を とって もらえます か|사진 찍어 주실 수 있어요?','はい、いいですよ|はい いい です よ|네, 좋아요'],
+ ['관광','入場料はいくらですか|にゅうじょうりょう は いくら です か|입장료는 얼마예요?','大人は五百円です|おとな は ごひゃくえん です|어른은 500엔입니다'],
+ ['관광','何時まで開いていますか|なんじ まで あいて います か|몇 시까지 열어요?','夕方六時までです|ゆうがた ろくじ まで です|저녁 6시까지입니다'],
+ ['관광','両替はどこでできますか|りょうがえ は どこ で できます か|환전은 어디서 할 수 있어요?','銀行か空港でできます|ぎんこう か くうこう で できます|은행이나 공항에서 할 수 있습니다'],
+ ['관광','ここで写真を撮ってもいいですか|ここ で しゃしん を とっても いい です か|여기서 사진 찍어도 돼요?','すみません、ここは禁止です|すみません ここ は きんし です|죄송합니다, 여기는 금지입니다'],
+ ['관광','お土産は何がいいですか|おみやげ は なに が いい です か|기념품은 뭐가 좋아요?','お菓子が人気です|おかし が にんき です|과자가 인기입니다'],
+ // 병원·건강
+ ['병원·건강','どうしましたか|どう しました か|어디가 불편하세요?','頭が痛いです|あたま が いたい です|머리가 아픕니다'],
+ ['병원·건강','熱はありますか|ねつ は あります か|열이 있어요?','はい、少しあります|はい すこし あります|네, 조금 있습니다'],
+ ['병원·건강','いつからですか|いつ から です か|언제부터예요?','昨日の夜からです|きのう の よる から です|어젯밤부터입니다'],
+ ['병원·건강','薬にアレルギーはありますか|くすり に アレルギー は あります か|약 알레르기 있어요?','いいえ、ありません|いいえ ありません|아니요, 없습니다'],
+ ['병원·건강','薬はいつ飲みますか|くすり は いつ のみます か|약은 언제 먹어요?','食後に飲んでください|しょくご に のんで ください|식후에 드세요'],
+ ['병원·건강','大丈夫ですか|だいじょうぶ です か|괜찮아요?','はい、もう大丈夫です|はい もう だいじょうぶ です|네, 이제 괜찮아요'],
+ ['병원·건강','近くに薬局はありますか|ちかく に やっきょく は あります か|근처에 약국 있어요?','角を曲がったところにあります|かど を まがった ところ に あります|모퉁이를 돌면 있습니다'],
+ // 날씨·일상
+ ['날씨·일상','今日は暑いですね|きょう は あつい です ね|오늘 덥네요','そうですね。三十度以上です|そう です ね さんじゅうど いじょう です|그러게요. 30도가 넘어요'],
+ ['날씨·일상','明日の天気はどうですか|あした の てんき は どう です か|내일 날씨는 어때요?','雨が降るそうです|あめ が ふる そう です|비가 온다고 합니다'],
+ ['날씨·일상','週末は何をしますか|しゅうまつ は なに を します か|주말에 뭐 해요?','友達と映画を見ます|ともだち と えいが を みます|친구와 영화를 봅니다'],
+ ['날씨·일상','何時に起きますか|なんじ に おきます か|몇 시에 일어나요?','毎朝六時に起きます|まいあさ ろくじ に おきます|매일 아침 6시에 일어납니다'],
+ ['날씨·일상','今、何時ですか|いま なんじ です か|지금 몇 시예요?','三時半です|さんじはん です|3시 반입니다'],
+ ['날씨·일상','今日は何曜日ですか|きょう は なんようび です か|오늘은 무슨 요일이에요?','金曜日です|きんようび です|금요일입니다'],
+ ['날씨·일상','昨日は何をしましたか|きのう は なに を しました か|어제 뭐 했어요?','家でゆっくり休みました|いえ で ゆっくり やすみました|집에서 푹 쉬었습니다'],
+ ['날씨·일상','もう昼ご飯を食べましたか|もう ひるごはん を たべました か|점심 벌써 먹었어요?','いいえ、まだです|いいえ まだ です|아니요, 아직이요'],
+ // 직장·전화
+ ['직장·전화','もしもし、田中さんですか|もしもし たなかさん です か|여보세요, 다나카 씨인가요?','はい、田中です|はい たなか です|네, 다나카입니다'],
+ ['직장·전화','今、お時間よろしいですか|いま おじかん よろしい です か|지금 시간 괜찮으세요?','はい、大丈夫です|はい だいじょうぶ です|네, 괜찮습니다'],
+ ['직장·전화','会議は何時からですか|かいぎ は なんじ から です か|회의는 몇 시부터예요?','午後二時からです|ごご にじ から です|오후 2시부터입니다'],
+ ['직장·전화','明日、休んでもいいですか|あした やすんでも いい です か|내일 쉬어도 될까요?','はい、いいですよ|はい いい です よ|네, 괜찮아요'],
+ ['직장·전화','メールを送りましたか|メール を おくりました か|메일 보냈어요?','はい、さっき送りました|はい さっき おくりました|네, 아까 보냈습니다'],
+ ['직장·전화','もう一度言ってもらえますか|もう いちど いって もらえます か|한 번 더 말씀해 주시겠어요?','はい、ゆっくり言いますね|はい ゆっくり いいます ね|네, 천천히 말할게요'],
+ ['직장·전화','お疲れ様でした。お先に失礼します|おつかれさまでした おさき に しつれい します|수고하셨습니다. 먼저 가 보겠습니다','お疲れ様でした。また明日|おつかれさまでした また あした|수고하셨습니다. 내일 봐요'],
+];
+const parseSent=s=>{const [jp,kana,ko]=s.split('|');return {jp,kana,ko:ko||'',yomi:toHangul(kana||'')}};
+const TALKS=DIALOGS.map(([c,q,a],i)=>({i,c,q:parseSent(q),a:parseSent(a)}));
+const TCATS=[...new Set(TALKS.map(t=>t.c))];
 /* 가나 위 · 한글 독음 아래로 단어별 정렬 (띄어쓰기 단위) */
 function rubyHtml(kana,yomi){
   const ks=String(kana).split(' ').filter(Boolean), ys=String(yomi).split(' ').filter(Boolean);
@@ -1447,6 +1570,7 @@ window.addEventListener('popstate',e=>{
 $$('.nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.scr)));
 document.addEventListener('click',e=>{
   const n=e.target.closest('[data-nav]'); if(n){show(n.dataset.nav);return}
+  if(e.target.closest('[data-talk]')){V.mode='talk';show('vocab');return}
   const q=e.target.closest('[data-q]'); if(q){if(cur!=='quiz')show('quiz');startQuiz(q.dataset.q)}
 });
 
@@ -1754,10 +1878,25 @@ $('#scr-write').addEventListener('click',e=>{
 const V={cat:'전체',mode:'card',unknownOnly:false,shuffle:false,list:null,idx:0,flipped:false};
 function vocabFiltered(){return WORDS.filter(w=>(V.cat==='전체'||w.cat===V.cat)&&(!V.unknownOnly||!S.known[w.id]))}
 function rebuildVocab(){V.list=V.shuffle?shuffle(vocabFiltered()):vocabFiltered();V.idx=0;V.flipped=false}
+/* 회화 (질문 → 답) */
+const D={cat:'전체',hideA:false,open:new Set()};
+function renderTalk(){
+  const list=TALKS.filter(t=>D.cat==='전체'||t.c===D.cat);
+  $('#v-chips').innerHTML=['전체',...TCATS].map(c=>`<button class="chip ${c===D.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  const sent=(s,cls)=>`<div class="tbody"><div class="tjp jp">${esc(s.jp)}</div><div class="exr">${rubyHtml(s.kana,s.yomi)}</div><div class="tko">${esc(s.ko)}</div></div>`;
+  $('#v-body').innerHTML=`<div class="row" style="margin-bottom:10px"><span class="sub grow">${list.length}개 · 🔊 발음 듣기</span><button class="chip ${D.hideA?'on':''}" data-th="1">답 가리기</button></div>`+
+    (list.length?list.map(t=>{const hid=D.hideA&&!D.open.has(t.i);
+      return `<div class="tcard"><div class="trow q"><span class="tag">Q</span>${sent(t.q)}<button class="tspk" data-spk="${t.i}:q" title="질문 듣기">🔊</button></div>
+        <div class="trow a ${hid?'hid':''}" data-ta="${t.i}"><span class="tag">A</span>${hid?'<div class="tbody">탭해서 답 보기 ▶</div>':sent(t.a)}${hid?'':`<button class="tspk" data-spk="${t.i}:a" title="답 듣기">🔊</button>`}</div></div>`}).join('')
+    :'<div class="empty">문장이 없습니다</div>');
+}
 function renderVocab(){
   if(!V.list)rebuildVocab();
-  $('#v-chips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===V.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
   $$('#v-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.mode));
+  const talk=V.mode==='talk';
+  $('#v-unk').style.display=talk?'none':''; $('#v-shf').style.display=talk?'none':'';
+  if(talk){renderTalk();return}
+  $('#v-chips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===V.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
   $('#v-unk').classList.toggle('on',V.unknownOnly); $('#v-shf').classList.toggle('on',V.shuffle);
   const body=$('#v-body');
   if(!V.list.length){body.innerHTML='<div class="empty">표시할 단어가 없습니다 🎉<br><span class="sub">분류나 필터를 바꿔 보세요</span></div>';return}
@@ -1778,8 +1917,11 @@ function renderVocab(){
     <div class="ctr"><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button></div>`;
 }
 $('#scr-vocab').addEventListener('click',e=>{
-  const chip=e.target.closest('[data-c]'); if(chip){V.cat=chip.dataset.c;rebuildVocab();renderVocab();return}
+  const chip=e.target.closest('[data-c]'); if(chip){if(V.mode==='talk'){D.cat=chip.dataset.c;D.open.clear();renderTalk()}else{V.cat=chip.dataset.c;rebuildVocab();renderVocab()}return}
   const seg=e.target.closest('#v-seg button'); if(seg){V.mode=seg.dataset.m;renderVocab();return}
+  if(e.target.closest('[data-th]')){D.hideA=!D.hideA;D.open.clear();renderTalk();return}
+  const spk=e.target.closest('[data-spk]'); if(spk){const [i,k]=spk.dataset.spk.split(':');const t=TALKS[+i];if(t)speak(t[k].jp,true);return}
+  const ta=e.target.closest('[data-ta]'); if(ta&&ta.classList.contains('hid')){D.open.add(+ta.dataset.ta);renderTalk();return}
   if(e.target.closest('#v-unk')){V.unknownOnly=!V.unknownOnly;rebuildVocab();renderVocab();return}
   if(e.target.closest('#v-shf')){V.shuffle=!V.shuffle;rebuildVocab();renderVocab();toast(V.shuffle?'섞기 켬':'섞기 끔');return}
   const chk=e.target.closest('[data-chk]'); if(chk){const id=chk.dataset.chk;if(S.known[id])delete S.known[id];else S.known[id]=true;save();chk.classList.toggle('on',!!S.known[id]);return}
