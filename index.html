@@ -164,8 +164,23 @@ h2:first-child{margin-top:0}
 .fc .ex .sub{font-size:12px}
 .fc .ex .yomi{font-size:12px}
 .fc .ex .exko{margin-top:2px}
-.vl .exl{font-size:12px;color:var(--text);margin-top:3px;line-height:1.35}
+.vl .exl{font-size:12px;color:var(--text);margin-top:4px;line-height:1.35;padding-top:4px;border-top:1px dashed var(--line)}
 .vl .exl .sub{font-size:11px}
+/* 가나 위 · 독음 아래 (단어별) */
+.ruby{display:inline-flex;flex-wrap:wrap;justify-content:center;column-gap:9px;row-gap:3px;vertical-align:top}
+.ruby .rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.ruby .rk{color:var(--sub)}
+.ruby .ry{font-size:.82em;color:var(--accent);font-weight:600;white-space:nowrap}
+.fc .ex .exr{margin:4px 0 2px}
+.fc .ex .ruby{font-size:13px}
+.vl .k .ruby{font-size:13px;justify-content:flex-start}
+.vl .exl .exr{margin:2px 0}
+.vl .exl .ruby{font-size:12px;justify-content:flex-start}
+.qbox .qs .ruby{font-size:17px}
+[data-layout="pad"] .fc .ex .ruby{font-size:15px}
+[data-layout="pad"] .vl .k .ruby{font-size:15px}
+[data-layout="pad"] .vl .exl .ruby{font-size:14px}
+[data-layout="pad"] .qbox .qs .ruby{font-size:21px}
 [data-layout="pad"] .fc .ex{font-size:15px}
 [data-layout="pad"] .fc .ex .exjp{font-size:21px}
 [data-layout="pad"] .fc .ex .sub,[data-layout="pad"] .fc .ex .yomi{font-size:14px}
@@ -1315,6 +1330,11 @@ const WORDS=VOCAB.map(([jp,kana,ko,cat,yomi,ex])=>{
 });
 const CATS=[...new Set(WORDS.map(w=>w.cat))];
 const readOf=w=>w.kana.split('/')[0].replace(/[〜~]/g,'').trim();
+/* 가나 위 · 한글 독음 아래로 단어별 정렬 (띄어쓰기 단위) */
+function rubyHtml(kana,yomi){
+  const ks=String(kana).split(' ').filter(Boolean), ys=String(yomi).split(' ').filter(Boolean);
+  return '<span class="ruby">'+ks.map((k,i)=>`<span class="rb"><span class="rk jp">${esc(k)}</span><span class="ry">${esc(ys[i]||'')}</span></span>`).join('')+'</span>';
+}
 const JP_FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif';
 const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif';
 
@@ -1743,7 +1763,7 @@ function renderVocab(){
   if(!V.list.length){body.innerHTML='<div class="empty">표시할 단어가 없습니다 🎉<br><span class="sub">분류나 필터를 바꿔 보세요</span></div>';return}
   if(V.mode==='list'){
     body.innerHTML=`<div class="sub" style="margin-bottom:8px">${V.list.length}개 · 단어를 누르면 발음, 오른쪽 ○를 누르면 외움 표시</div><ul class="vl">`+
-      V.list.map(w=>`<li data-id="${esc(w.id)}"><div class="grow" style="min-width:0"><div class="w jp">${esc(w.jp)}</div><div class="k jp">${w.kana!==w.jp?esc(w.kana)+' · ':''}<span class="yomi">${esc(w.yomi)}</span></div>${w.ex?`<div class="exl"><span class="jp">${esc(w.ex.jp)}</span> <span class="sub">${esc(w.ex.ko)}</span></div>`:''}</div><div class="m">${esc(w.ko)}</div><button class="chk ${S.known[w.id]?'on':''}" data-chk="${esc(w.id)}">✓</button></li>`).join('')+'</ul>';
+      V.list.map(w=>`<li data-id="${esc(w.id)}"><div class="grow" style="min-width:0"><div class="w jp">${esc(w.jp)}</div><div class="k">${w.kana!==w.jp?rubyHtml(w.kana,w.yomi):`<span class="yomi">${esc(w.yomi)}</span>`}</div>${w.ex?`<div class="exl"><div class="jp">${esc(w.ex.jp)}</div><div class="exr">${rubyHtml(w.ex.kana,w.ex.yomi)}</div><div class="sub">${esc(w.ex.ko)}</div></div>`:''}</div><div class="m">${esc(w.ko)}</div><button class="chk ${S.known[w.id]?'on':''}" data-chk="${esc(w.id)}">✓</button></li>`).join('')+'</ul>';
     return;
   }
   const w=V.list[V.idx], known=!!S.known[w.id];
@@ -1752,7 +1772,7 @@ function renderVocab(){
     <div class="fc ${V.flipped?'flip':''}" id="fc"><div class="inner">
       <div class="face front">${badge}<div class="big jp">${esc(w.jp)}</div><div class="hint">탭하여 뒤집기</div></div>
       <div class="face back">${badge}<div class="big jp">${esc(w.jp)}</div>${w.kana!==w.jp?`<div class="kana jp">${esc(w.kana)}</div>`:''}<div class="yomi">${esc(w.yomi)}</div><div class="mean">${esc(w.ko)}</div>
-        ${w.ex?`<div class="ex"><div class="jp exjp">${esc(w.ex.jp)}</div><div class="sub"><span class="jp">${esc(w.ex.kana)}</span> · <span class="yomi">${esc(w.ex.yomi)}</span></div><div class="exko">${esc(w.ex.ko)}</div></div>`:''}</div>
+        ${w.ex?`<div class="ex"><div class="jp exjp">${esc(w.ex.jp)}</div><div class="exr">${rubyHtml(w.ex.kana,w.ex.yomi)}</div><div class="exko">${esc(w.ex.ko)}</div></div>`:''}</div>
     </div></div>
     <div class="ctr"><button class="btn" data-v="prev">◀ 이전</button><button class="btn" data-v="speak">🔊 발음</button><button class="btn" data-v="next">다음 ▶</button></div>
     <div class="ctr"><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button></div>`;
@@ -1806,7 +1826,7 @@ function makeQuestion(item,type,pool){
     choices=shuffle([item,...ds]).map(x=>({t:x.ko,s:x.r,ok:x===item}));
     ans=item.ko+' ('+item.r+')';
   }else if(type==='vko'){
-    q=item.jp; qs=(item.kana!==item.jp?item.kana+' · ':'')+item.yomi; sp=readOf(item); if(item.jp.length>4)cls='jp small';
+    q=item.jp; qs=item.kana!==item.jp?rubyHtml(item.kana,item.yomi):`<span class="yomi">${esc(item.yomi)}</span>`; sp=readOf(item); if(item.jp.length>4)cls='jp small';
     const ds=pickDistinct(pool,3,x=>x.ko,[item.ko]);
     if(ds.length<3)ds.push(...pickDistinct(WORDS,3-ds.length,x=>x.ko,[item.ko,...ds.map(x=>x.ko)]));
     choices=shuffle([item,...ds]).map(x=>({t:x.ko,s:'',ok:x===item}));
@@ -1842,7 +1862,7 @@ function renderQuestion(){
   const it=Q.items[Q.i], n=Q.items.length;
   $('#quiz-body').innerHTML=`<div class="qhead"><span>${MODE_LABEL[Q.mode]}</span><span>${Q.i+1} / ${n} · 정답 ${Q.correct}</span></div>
     <div class="bar"><i style="width:${Q.i/n*100}%"></i></div>
-    <div class="qbox"><div class="q ${it.cls}">${esc(it.q)}</div>${it.qs?`<div class="qs jp">${esc(it.qs)}</div>`:''}</div>
+    <div class="qbox"><div class="q ${it.cls}">${esc(it.q)}</div>${it.qs?`<div class="qs">${it.qs}</div>`:''}</div>
     <div class="choices">${it.choices.map((c,i)=>`<button class="btn ${c.jp?'jp':''}" data-ch="${i}">${esc(c.t)}${c.s?`<small${c.jp?' class="jp"':''}>${esc(c.s)}</small>`:''}</button>`).join('')}</div>
     <div class="fb" id="fb"></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-qa="quit">그만두기</button><button class="btn primary grow" data-qa="next" id="q-next" style="visibility:hidden">다음 ▶</button></div>`;
