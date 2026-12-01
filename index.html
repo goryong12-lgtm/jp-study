@@ -190,6 +190,14 @@ h2:first-child{margin-top:0}
 .ruby .rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
 .ruby .rk{color:var(--sub)}
 .ruby .ry{font-size:.82em;color:var(--accent);font-weight:600;white-space:nowrap}
+.ruby .rb.tk{cursor:pointer;border-radius:6px;padding:1px 3px;margin:0 -1px}
+.ruby .rb.tk.sel{background:var(--accent-soft)}
+.ruby .rg{font-size:.72em;color:var(--sub);margin-top:1px;white-space:nowrap;max-width:7em;overflow:hidden;text-overflow:ellipsis}
+.gloss{display:inline-block;margin-top:6px;font-size:13px;background:var(--accent-soft);color:var(--text);border-radius:10px;padding:6px 10px;line-height:1.35}
+.gloss b{font-weight:700;margin-right:8px;font-size:14px}
+.exr{display:block}
+[data-layout="pad"] .gloss{font-size:15px}
+[data-layout="pad"] .gloss b{font-size:17px}
 .fc .ex .exr{margin:4px 0 2px}
 .fc .ex .ruby{font-size:13px}
 .vl .k .ruby{font-size:13px;justify-content:flex-start}
@@ -1453,10 +1461,84 @@ const DIALOGS=[
 const parseSent=s=>{const [jp,kana,ko]=s.split('|');return {jp,kana,ko:ko||'',yomi:toHangul(kana||'')}};
 const TALKS=DIALOGS.map(([c,q,a],i)=>({i,c,q:parseSent(q),a:parseSent(a)}));
 const TCATS=[...new Set(TALKS.map(t=>t.c))];
+
+/* ════════════════════════════════════════════
+   데이터 ⑤ 단어 뜻 사전 (문장 안의 단어를 누르면 표시)  '읽기': '한자·표기|뜻'
+   단어장에 있는 단어는 자동으로 찾고, 여기에는 활용형·숫자·정중어 등 단어장에 없는 것을 적습니다.
+   ════════════════════════════════════════════ */
+const GLOSS={
+ 'あいて':'開いて|열려 (開く의 て형)','あずけても':'預けても|맡겨도','あたためます':'温めます|데웁니다','あの':'あの|저 (저~)','あります':'あります|있습니다 (사물)','ありません':'ありません|없습니다',
+ 'あるいて':'歩いて|걸어서','いいます':'言います|말합니다','いかが':'いかが|어떠세요 (정중)','いきます':'行きます|갑니다','いくら':'いくら|얼마','いじょう':'以上|이상','いちど':'一度|한 번',
+ 'いちまい':'一枚|한 장','いっしょ':'一緒|함께, 같이','いって':'行って|가서 (行く의 て형)','います':'います|있습니다 (사람·동물)','いります':'要ります|필요합니다','えいが':'映画|영화',
+ 'おあずかり':'お預かり|맡아 둠 (정중)','おいしかった':'おいしかった|맛있었다','おきます':'起きます|일어납니다','おきまり':'お決まり|정하심 (정중)','おく':'奥|안쪽','おくりました':'送りました|보냈습니다',
+ 'おげんき':'お元気|안녕, 건강 (정중)','おさがし':'お探し|찾으심 (정중)','おさき':'お先|먼저 (정중)','おしごと':'お仕事|직업 (정중)','おしはらい':'お支払い|결제, 지불 (정중)','おじかん':'お時間|시간 (정중)',
+ 'おつけ':'お付け|넣어 드림 (정중)','おとな':'大人|어른','おなまえ':'お名前|성함 (정중)','おのみもの':'お飲み物|음료 (정중)','おまち':'お待ち|기다림 (정중)','おもち':'お持ち|가지심 / 가져다 드림 (정중)',
+ 'おります':'降ります|내립니다','おんがく':'音楽|음악','かいぎ':'会議|회의','かいて':'書いて|써서, 쓰여 (書く의 て형)','かえます':'買えます|살 수 있습니다','かくにん':'確認|확인','かど':'角|모퉁이',
+ 'かんこうち':'観光地|관광지','きかい':'機械|기계','きつえんせき':'喫煙席|흡연석','きました':'来ました|왔습니다','きよみずでら':'清水寺|기요미즈데라 (교토의 절)','きんし':'禁止|금지','ください':'ください|주세요',
+ 'くろ':'黒|검정','けっこう':'結構|괜찮음, 됐음 (사양)','ここ':'ここ|여기','こちら':'こちら|이쪽, 여기 (정중)','この':'この|이','これ':'これ|이것','ごちゅうもん':'ご注文|주문 (정중)','ごひゃくえん':'五百円|500엔',
+ 'ごふん':'五分|5분','ごりよう':'ご利用|이용 (정중)','さっき':'さっき|아까','されて':'されて|하셔서 (존경)','されます':'されます|하십니다 (존경)','さんじはん':'三時半|3시 반','さんじゅうごさい':'三十五歳|35세',
+ 'さんじゅうど':'三十度|30도','さんぜんえん':'三千円|3천 엔','さんばん':'三番|3번','しちじ':'七時|7시','しつれい':'失礼|실례','して':'して|하고, 해서 (する의 て형)','しても':'しても|해도','しました':'しました|했습니다',
+ 'します':'します|합니다','しゅみ':'趣味|취미','しょうしょう':'少々|잠시, 조금 (정중)','しょくご':'食後|식후','しろ':'白|흰색','しんじゅく':'新宿|신주쿠 (도쿄의 지명)','じゅういちじ':'十一時|11시','じゅうごふん':'十五分|15분',
+ 'じゅうじ':'十時|10시','すぐ':'すぐ|곧, 바로','すこし':'少し|조금','そう':'そう|그렇게, 그래','たなか':'田中|다나카 (성)','たなかさん':'田中さん|다나카 씨','たべました':'食べました|먹었습니다','だいじょうぶ':'大丈夫|괜찮음',
+ 'ちかく':'近く|근처','つかえます':'使えます|쓸 수 있습니다','つかない':'つかない|켜지지 않는다','つぎ':'次|다음','つつめます':'包めます|포장할 수 있습니다','できます':'できます|할 수 있습니다, 됩니다','でて':'出て|나가서 (出る의 て형)',
+ 'とうきょう':'東京|도쿄','ところ':'ところ|곳','とって':'撮って|찍어 (撮る의 て형)','とっても':'撮っても|찍어도','とても':'とても|매우','どう':'どう|어떻게','どうぞ':'どうぞ|자, 어서 (권유)','どちら':'どちら|어느 쪽','どれ':'どれ|어느 것',
+ 'なか':'中|안, 속','なにか':'何か|무언가','なん':'何|무엇','なんがい':'何階|몇 층','なんさい':'何歳|몇 살','なんにん':'何人|몇 명','なんばん':'何番|몇 번','なんめいさま':'何名様|몇 분 (존경)','なんようび':'何曜日|무슨 요일',
+ 'にじ':'二時|2시','にゅうじょうりょう':'入場料|입장료','にわりびき':'二割引|20% 할인','にんき':'人気|인기','のみます':'飲みます|마십니다','のりかえて':'乗り換えて|갈아타서','のりかえます':'乗り換えます|갈아탑니다','のりば':'乗り場|타는 곳',
+ 'のんで':'飲んで|마시고 (飲む의 て형)','はじめて':'初めて|처음','はっかい':'八階|8층','はなせます':'話せます|말할 수 있습니다','ひとつ':'一つ|하나','ひゃくごじゅうえん':'百五十円|150엔','ひるごはん':'昼ご飯|점심밥','ふたり':'二人|두 명',
+ 'ふる':'降る|내리다 (비·눈)','べつべつ':'別々|따로따로','ほか':'他|다른, 그 밖','まいあさ':'毎朝|매일 아침','まがった':'曲がった|돈 (曲がる의 과거)','まだ':'まだ|아직','みます':'見ます|봅니다','むりょう':'無料|무료','もう':'もう|이제, 벌써',
+ 'もうします':'申します|~라고 합니다 (겸양)','もしもし':'もしもし|여보세요','もっと':'もっと|더','もらえます':'もらえます|받을 수 있습니다','やすみました':'休みました|쉬었습니다','やすんでも':'休んでも|쉬어도','ゆうがた':'夕方|저녁때',
+ 'よにん':'四人|네 명','よろしい':'よろしい|괜찮음, 좋음 (정중)','ろくじ':'六時|6시','ん':'ん|~는데 (설명·완곡)','アレルギー':'アレルギー|알레르기','キム':'キム|김 (성)','パスワード':'パスワード|비밀번호','プレゼントよう':'プレゼント用|선물용','メール':'メール|메일',
+ 'は':'は|~은/는 (주제)','へ':'へ|~로, ~에 (방향)','か':'か|~까? (의문) / ~이나','です':'です|~입니다','ね':'ね|~네요 (동의·확인)','よ':'よ|~예요 (강조)',
+ // 단어 예문에 쓰인 것
+ 'てつだって':'手伝って|도와서 (手伝う의 て형)','くれて':'くれて|~해 주어서','ちがいます':'違います|다릅니다, 아닙니다','ねます':'寝ます|잡니다','おいしそう':'おいしそう|맛있어 보임','きて':'来て|와서 (来る의 て형)',
+ 'しんぱい':'心配|걱정','しないで':'しないで|하지 말고','りんご':'りんご|사과','さんじ':'三時|3시','あいましょう':'会いましょう|만납시다','まって':'待って|기다려 (待つ의 て형)','しちがつ':'七月|7월','はちじ':'八時|8시',
+ 'くじ':'九時|9시','じゅっぷん':'十分|10분','かかります':'かかります|걸립니다 (시간·돈)','ひゃくえん':'百円|100엔','せんえん':'千円|천 엔','いちまんえんさつ':'一万円札|만 엔 지폐','ぜんぶ':'全部|전부','べんきょう':'勉強|공부',
+ 'やすみ':'休み|휴일, 쉬는 날','らいねん':'来年|내년','らいげつ':'来月|다음 달','かんこくじん':'韓国人|한국인','りょうり':'料理|요리','じょうず':'上手|잘함, 능숙','しつもん':'質問|질문','じゃない':'じゃない|~이 아니다',
+ 'あに':'兄|형, 오빠 (자기 가족)','こ':'子|아이 (女の子 = 여자아이)','うたって':'歌って|노래하며 (歌う의 て형)','いっぱい':'一杯|한 잔','ふたつ':'二つ|두 개','たべます':'食べます|먹습니다','たくさん':'たくさん|많이','みっつ':'三つ|세 개',
+ 'かいました':'買いました|샀습니다','のみません':'飲みません|마시지 않습니다','かえります':'帰ります|돌아갑니다','さんじゅっぷん':'三十分|30분','いきたい':'行きたい|가고 싶다','かりても':'借りても|빌려도','さんぽ':'散歩|산책','きます':'来ます|옵니다',
+ 'みました':'見ました|봤습니다','ききます':'聞きます|듣습니다','はなします':'話します|말합니다','かいます':'買います|삽니다','ねこ':'猫|고양이','はたらいて':'働いて|일하고 (働く의 て형)','としょかん':'図書館|도서관','ばんごはん':'晩ご飯|저녁밥',
+ 'つくります':'作ります|만듭니다','ペン':'ペン|펜','つかっても':'使っても|써도','ほしい':'ほしい|갖고 싶다','さがして':'探して|찾고 (探す의 て형)','きぶん':'気分|기분, 컨디션','たのしかった':'楽しかった|즐거웠다','かんじ':'漢字|한자',
+ 'もんだい':'問題|문제','な':'な|~한 (な형용사 연결)','けしき':'景色|경치','はやく':'早く|일찍, 빨리','よんで':'読んで|읽고 (読む의 て형)','いきましょう':'行きましょう|갑시다','たりません':'足りません|모자랍니다','ふって':'降って|내리고 (降る의 て형)',
+ 'かいたい':'買いたい|사고 싶다','わすれました':'忘れました|잊었습니다','のみかい':'飲み会|회식, 술자리','ごぜんちゅう':'午前中|오전 중','あと':'後|뒤, 후 / 앞으로 (남은)','みせて':'見せて|보여 (見せる의 て형)','にまい':'二枚|두 장','きょうと':'京都|교토',
+ 'はいりたい':'入りたい|들어가고 싶다','あちら':'あちら|저쪽','ききましょう':'聞きましょう|물어봅시다','にじかん':'二時間|두 시간','とまります':'泊まります|묵습니다','のぼります':'登ります|오릅니다','おまいり':'お参り|참배','ゆうめい':'有名|유명',
+ 'とりましょう':'撮りましょう|찍읍시다','まよいました':'迷いました|헤맸습니다, 길을 잃었습니다','あたためて':'温めて|데워 (温める의 て형)','いりません':'要りません|필요 없습니다','はらいます':'払います|냅니다, 지불합니다','オレンジジュース':'オレンジジュース|오렌지 주스',
+ 'いっぽん':'一本|한 병 (가늘고 긴 것 하나)','すいません':'吸いません|피우지 않습니다','よみます':'読みます|읽습니다','えきまえ':'駅前|역 앞','よびます':'呼びます|부릅니다','おおい':'多い|많다','たべ':'食べ|먹- (食べに = 먹으러)','たべたい':'食べたい|먹고 싶다',
+ 'いれます':'入れます|넣습니다','ケーキ':'ケーキ|케이크','き':'気|기분, 정신 (気をつける = 조심하다)','つけて':'つけて|붙여 / 조심해 (気をつけて)','にじゅっぷん':'二十分|20분','おおさか':'大阪|오사카','かよって':'通って|다니고 (通う의 て형)','おくれて':'遅れて|늦어서',
+ 'まがって':'曲がって|돌아서 (曲がる의 て형)','わたります':'渡ります|건넙니다','まがります':'曲がります|돕니다','わたって':'渡って|건너서 (渡る의 て형)','のります':'乗ります|탑니다','あきます':'開きます|엽니다, 열립니다','かぶります':'かぶります|씁니다 (모자)','つつんで':'包んで|싸서, 포장해',
+ 'みたい':'見たい|보고 싶다','うりば':'売り場|매장','なくしました':'なくしました|잃어버렸습니다','ごかい':'五階|5층','あびます':'浴びます|(샤워를) 합니다','はいります':'入ります|들어갑니다','つきません':'つきません|켜지지 않습니다','おしえて':'教えて|알려 줘 (教える의 て형)',
+ 'ふります':'降ります|내립니다 (비·눈)','つよい':'強い|세다, 강하다','ろくがつ':'六月|6월','つかれました':'疲れました|피곤합니다','あけて':'開けて|열어 (開ける의 て형)','あらいます':'洗います|씻습니다','すきました':'空きました|비었습니다 (お腹が空く = 배고프다)','ひきました':'ひきました|걸렸습니다 (風邪をひく)',
+ 'ちょっと':'ちょっと|잠깐, 좀','はなして':'話して|말해 (話す의 て형)','たんじょうび':'誕生日|생일','おくれました':'遅れました|늦었습니다','かえって':'帰って|돌아가서 (帰る의 て형)','いぬ':'犬|개','はじまります':'始まります|시작됩니다','ごじ':'五時|5시',
+ 'はたらきます':'働きます|일합니다','にほんじん':'日本人|일본인','あさごはん':'朝ご飯|아침밥','いきませんでした':'行きませんでした|가지 않았습니다','たべませんか':'食べませんか|먹지 않을래요?','とらないで':'撮らないで|찍지 말고','すわっても':'座っても|앉아도','しています':'しています|하고 있습니다',
+ 'こと':'こと|것, 일 (〜ことができる = ~할 수 있다)','おもいます':'思います|생각합니다','どういう':'どういう|어떤, 무슨','いみ':'意味|의미, 뜻','たべて':'食べて|먹고 (食べる의 て형)','いきません':'行きません|가지 않습니다','なら':'なら|~라면','なので':'なので|~이라서',
+ 'しめて':'閉めて|닫아 (閉める의 て형)','おきて':'起きて|일어나서 (起きる의 て형)','よんだり':'読んだり|읽거나','かいたり':'書いたり|쓰거나','ききながら':'聞きながら|들으면서','ひま':'暇|한가함','まえ':'前|전, 앞','はを':'歯を|이를 (歯 = 이, 치아)','みがきます':'磨きます|닦습니다','たべた':'食べた|먹은 (食べる의 과거)',
+};
+const VOCAB_BY_KANA={};
+WORDS.forEach(w=>{const k=w.kana.replace(/[〜~]/g,'');if(k&&!k.includes(' ')&&!k.includes('/')&&!VOCAB_BY_KANA[k])VOCAB_BY_KANA[k]={jp:w.jp.replace(/[〜~]/g,''),ko:w.ko}});
+function glossOf(tok){
+  const g=GLOSS[tok]; if(g){const [jp,ko]=g.split('|');return {jp:jp===tok?'':jp,ko}}
+  const w=VOCAB_BY_KANA[tok]; if(w)return {jp:w.jp===tok?'':w.jp,ko:w.ko};
+  return null;
+}
 /* 가나 위 · 한글 독음 아래로 단어별 정렬 (띄어쓰기 단위) */
-function rubyHtml(kana,yomi){
+function rubyHtml(kana,yomi,opt={}){
   const ks=String(kana).split(' ').filter(Boolean), ys=String(yomi).split(' ').filter(Boolean);
-  return '<span class="ruby">'+ks.map((k,i)=>`<span class="rb"><span class="rk jp">${esc(k)}</span><span class="ry">${esc(ys[i]||'')}</span></span>`).join('')+'</span>';
+  return '<span class="ruby">'+ks.map((k,i)=>{
+    const g=opt.all?glossOf(k):null, short=g?g.ko.split(' (')[0].split(',')[0]:'';
+    return `<span class="rb tk" data-tk="${esc(k)}"><span class="rk jp">${esc(k)}</span><span class="ry">${esc(ys[i]||'')}</span>${opt.all?`<span class="rg">${esc(short||'·')}</span>`:''}</span>`;
+  }).join('')+'</span>';
+}
+/* 문장 안 단어를 누르면 그 단어의 뜻을 아래에 표시 */
+function toggleGloss(rb){
+  const exr=rb.closest('.exr'); if(!exr)return;
+  const was=rb.classList.contains('sel');
+  exr.querySelectorAll('.rb.sel').forEach(x=>x.classList.remove('sel'));
+  const old=exr.querySelector('.gloss'); if(old)old.remove();
+  if(was)return;
+  const tok=rb.dataset.tk, g=glossOf(tok);
+  rb.classList.add('sel');
+  const d=document.createElement('div'); d.className='gloss';
+  d.innerHTML=g?`<b class="jp">${esc(g.jp?g.jp+' ':'')}${esc(tok)}</b>${esc(g.ko)}`:`<b class="jp">${esc(tok)}</b><span class="sub">뜻 정보가 없습니다</span>`;
+  exr.appendChild(d);
 }
 const JP_FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif';
 const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif';
@@ -1879,12 +1961,12 @@ const V={cat:'전체',mode:'card',unknownOnly:false,shuffle:false,list:null,idx:
 function vocabFiltered(){return WORDS.filter(w=>(V.cat==='전체'||w.cat===V.cat)&&(!V.unknownOnly||!S.known[w.id]))}
 function rebuildVocab(){V.list=V.shuffle?shuffle(vocabFiltered()):vocabFiltered();V.idx=0;V.flipped=false}
 /* 회화 (질문 → 답) */
-const D={cat:'전체',hideA:false,open:new Set()};
+const D={cat:'전체',hideA:false,showAll:false,open:new Set()};
 function renderTalk(){
   const list=TALKS.filter(t=>D.cat==='전체'||t.c===D.cat);
   $('#v-chips').innerHTML=['전체',...TCATS].map(c=>`<button class="chip ${c===D.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
-  const sent=(s,cls)=>`<div class="tbody"><div class="tjp jp">${esc(s.jp)}</div><div class="exr">${rubyHtml(s.kana,s.yomi)}</div><div class="tko">${esc(s.ko)}</div></div>`;
-  $('#v-body').innerHTML=`<div class="row" style="margin-bottom:10px"><span class="sub grow">${list.length}개 · 🔊 발음 듣기</span><button class="chip ${D.hideA?'on':''}" data-th="1">답 가리기</button></div>`+
+  const sent=(s,cls)=>`<div class="tbody"><div class="tjp jp">${esc(s.jp)}</div><div class="exr">${rubyHtml(s.kana,s.yomi,{all:D.showAll})}</div><div class="tko">${esc(s.ko)}</div></div>`;
+  $('#v-body').innerHTML=`<div class="row" style="margin-bottom:6px;flex-wrap:wrap"><span class="sub grow">${list.length}개 · 단어를 누르면 뜻이 나옵니다</span><button class="chip ${D.showAll?'on':''}" data-tg="1">단어 뜻 모두 보기</button><button class="chip ${D.hideA?'on':''}" data-th="1">답 가리기</button></div>`+
     (list.length?list.map(t=>{const hid=D.hideA&&!D.open.has(t.i);
       return `<div class="tcard"><div class="trow q"><span class="tag">Q</span>${sent(t.q)}<button class="tspk" data-spk="${t.i}:q" title="질문 듣기">🔊</button></div>
         <div class="trow a ${hid?'hid':''}" data-ta="${t.i}"><span class="tag">A</span>${hid?'<div class="tbody">탭해서 답 보기 ▶</div>':sent(t.a)}${hid?'':`<button class="tspk" data-spk="${t.i}:a" title="답 듣기">🔊</button>`}</div></div>`}).join('')
@@ -1917,9 +1999,11 @@ function renderVocab(){
     <div class="ctr"><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button></div>`;
 }
 $('#scr-vocab').addEventListener('click',e=>{
+  const rb=e.target.closest('.rb[data-tk]'); if(rb){toggleGloss(rb);return}
   const chip=e.target.closest('[data-c]'); if(chip){if(V.mode==='talk'){D.cat=chip.dataset.c;D.open.clear();renderTalk()}else{V.cat=chip.dataset.c;rebuildVocab();renderVocab()}return}
   const seg=e.target.closest('#v-seg button'); if(seg){V.mode=seg.dataset.m;renderVocab();return}
   if(e.target.closest('[data-th]')){D.hideA=!D.hideA;D.open.clear();renderTalk();return}
+  if(e.target.closest('[data-tg]')){D.showAll=!D.showAll;renderTalk();return}
   const spk=e.target.closest('[data-spk]'); if(spk){const [i,k]=spk.dataset.spk.split(':');const t=TALKS[+i];if(t)speak(t[k].jp,true);return}
   const ta=e.target.closest('[data-ta]'); if(ta&&ta.classList.contains('hid')){D.open.add(+ta.dataset.ta);renderTalk();return}
   if(e.target.closest('#v-unk')){V.unknownOnly=!V.unknownOnly;rebuildVocab();renderVocab();return}
