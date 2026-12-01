@@ -131,6 +131,7 @@ h2:first-child{margin-top:0}
 .wcard .ans{font-size:18px;font-weight:700;margin-top:6px;min-height:26px;color:var(--ok)}
 .note{display:grid;gap:8px;margin:0 auto 10px;max-width:380px}
 .note.c1{grid-template-columns:1fr}.note.c2{grid-template-columns:1fr 1fr}.note.c3{grid-template-columns:repeat(3,1fr)}
+.note.c4{grid-template-columns:repeat(4,1fr)}.note.c5{grid-template-columns:repeat(5,1fr)}
 .ncell{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
 .note.c1 .ncell{border-radius:18px}
 .ncell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -210,6 +211,89 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
   padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:50;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
+/* ───── 패드(태블릿) 레이아웃: 설정 '자동'이면 화면 폭 700px 이상에서 자동 적용, '패드'면 항상 ───── */
+:root[data-layout="pad"]{--nav-h:74px}
+[data-layout="pad"] body{font-size:18px}
+[data-layout="pad"] main{max-width:960px;padding:20px 24px 0}
+[data-layout="pad"] header{padding-left:24px;padding-right:24px;min-height:60px}
+[data-layout="pad"] header h1{font-size:22px}
+[data-layout="pad"] header .right{font-size:15px}
+[data-layout="pad"] .hback{font-size:36px}
+[data-layout="pad"] h2{font-size:17px}
+[data-layout="pad"] .sub{font-size:15px}
+[data-layout="pad"] .btn{min-height:54px;font-size:17px;padding:12px 20px}
+[data-layout="pad"] .btn.sm{min-height:42px;font-size:15px}
+[data-layout="pad"] .btn.link{font-size:15px}
+[data-layout="pad"] .seg button{min-height:46px;font-size:16px}
+[data-layout="pad"] .chip{font-size:16px;min-height:42px;padding:8px 18px}
+[data-layout="pad"] .nav button{font-size:13px;gap:4px}
+[data-layout="pad"] .nav button .ic{font-size:28px}
+[data-layout="pad"] .tile .v{font-size:30px}
+[data-layout="pad"] .tile .l{font-size:14px}
+[data-layout="pad"] .quick{grid-template-columns:repeat(3,1fr);gap:12px}
+[data-layout="pad"] .quick .btn{min-height:84px;font-size:18px}
+[data-layout="pad"] .quick .btn small{font-size:14px}
+[data-layout="pad"] .hist li{font-size:16px;padding:12px 0}
+[data-layout="pad"] .kgrid{grid-template-columns:60px repeat(5,1fr);gap:10px}
+[data-layout="pad"] .kgrid.c3{grid-template-columns:60px repeat(3,1fr)}
+[data-layout="pad"] .krow{font-size:16px;min-height:100px}
+[data-layout="pad"] .kcell{min-height:100px;gap:2px}
+[data-layout="pad"] .kcell .ch{font-size:40px}
+[data-layout="pad"] .kcell .ch.both{font-size:30px;gap:10px}
+[data-layout="pad"] .kcell .ko{font-size:18px}
+[data-layout="pad"] .kcell .ro{font-size:13px}
+[data-layout="pad"] .kcell.sel::after{font-size:14px;top:4px;right:9px}
+[data-layout="pad"] .selbar{padding:10px 24px;max-width:960px}
+[data-layout="pad"] .selbar span{font-size:16px}
+[data-layout="pad"] .wsetup .lbl{font-size:15px}
+[data-layout="pad"] .reps .chip{min-width:50px}
+[data-layout="pad"] .wcard .prompt{font-size:76px}
+[data-layout="pad"] .wcard .prompt.jp{font-size:82px}
+[data-layout="pad"] .wcard .task{font-size:16px}
+[data-layout="pad"] .wcard .ans{font-size:22px}
+[data-layout="pad"] .note{max-width:800px;gap:12px}
+[data-layout="pad"] .note.c1{max-width:520px}
+[data-layout="pad"] .note.c2{max-width:680px}
+[data-layout="pad"] .ncell .ni{font-size:13px;top:5px;left:10px}
+[data-layout="pad"] .wtools{max-width:800px;margin-left:auto;margin-right:auto}
+[data-layout="pad"] .wtools .btn{min-height:54px;font-size:17px}
+[data-layout="pad"] .qhead{font-size:15px}
+[data-layout="pad"] .qbox{min-height:220px}
+[data-layout="pad"] .qbox .q{font-size:60px}
+[data-layout="pad"] .qbox .q.small{font-size:38px}
+[data-layout="pad"] .qbox .q.kana{font-size:104px}
+[data-layout="pad"] .qbox .qs{font-size:20px}
+[data-layout="pad"] .choices{gap:12px}
+[data-layout="pad"] .choices .btn{min-height:84px;font-size:24px}
+[data-layout="pad"] .choices .btn small{font-size:14px}
+[data-layout="pad"] .fb{font-size:18px}
+[data-layout="pad"] .score{font-size:64px}
+[data-layout="pad"] .modes .btn{min-height:96px;font-size:18px}
+[data-layout="pad"] .modes .btn small{font-size:14px}
+[data-layout="pad"] .fc .inner{min-height:340px}
+[data-layout="pad"] .fc .big{font-size:56px}
+[data-layout="pad"] .fc .kana{font-size:26px}
+[data-layout="pad"] .fc .mean{font-size:30px}
+[data-layout="pad"] .vl li{padding:14px 16px}
+[data-layout="pad"] .vl .w{font-size:24px}
+[data-layout="pad"] .vl .k{font-size:15px}
+[data-layout="pad"] .vl .m{font-size:17px}
+[data-layout="pad"] .vl .chk{width:36px;height:36px;font-size:18px}
+[data-layout="pad"] .set .t{font-size:18px}
+[data-layout="pad"] .set .d{font-size:14px}
+[data-layout="pad"] select{font-size:17px}
+[data-layout="pad"] .sheet{max-width:720px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+[data-layout="pad"] .sheet .huge{font-size:120px}
+[data-layout="pad"] .sheet .ro{font-size:26px}
+[data-layout="pad"] .sheet .alt{font-size:17px}
+[data-layout="pad"] .le-h{font-size:16px;padding:13px 14px}
+[data-layout="pad"] .le-h .t{font-size:13px;flex-basis:44px}
+[data-layout="pad"] .le-h .m .sub{font-size:14px}
+[data-layout="pad"] .le-d{font-size:15px;padding-left:66px}
+[data-layout="pad"] .le-d .pr{font-size:20px}
+[data-layout="pad"] .day .dh{font-size:16px}
+[data-layout="pad"] .wrongs .chip{font-size:20px}
+[data-layout="pad"] .toast{font-size:16px}
 </style>
 </head>
 <body>
@@ -489,7 +573,7 @@ const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans
 
 /* ════════════════ 저장소 (localStorage) ════════════════ */
 const KEY='jp-study-v1';
-const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3}}};
+const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 function load(){
@@ -514,6 +598,15 @@ function applyTheme(){
 }
 applyTheme();
 if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme)}catch(e){}
+/* 화면 크기(휴대폰/패드) 적용: auto = 화면 폭 700px 이상이면 패드 */
+const padMQ=window.matchMedia?window.matchMedia('(min-width:700px)'):null;
+function isPad(){const l=S.settings.layout||'auto';return l==='pad'||(l==='auto'&&!!(padMQ&&padMQ.matches))}
+function applyLayout(){
+  if(isPad())document.documentElement.dataset.layout='pad';else document.documentElement.removeAttribute('data-layout');
+  try{resizePads()}catch(e){}
+}
+applyLayout();
+if(padMQ)try{padMQ.addEventListener('change',applyLayout)}catch(e){}
 function addLog(e){S.log.push(Object.assign({t:nowStr()},e));if(S.log.length>300)S.log=S.log.slice(-300);save()}
 
 /* ════════════════ 유틸 ════════════════ */
@@ -760,7 +853,7 @@ function renderWrite(){
   const dup=ko2jp?KANA_ALL.filter(y=>y.ko===it.x.ko&&y!==it.x):[];
   const hint=ko2jp?`${scriptName}로 쓰세요 <span class="sub">(${it.x.r})</span>${dup.length?` · ${GROUP_NAMES[it.x.g]} <span class="jp">${it.x.rowKey}</span>행`:''}`:`한글 발음을 쓰세요 <span class="sub">(${scriptName})</span>`;
   const shown=W.revealed||w.trace;
-  const reps=w.mode==='note'?Math.min(10,Math.max(1,w.reps|0)):1, cols=reps<=2?reps:3;
+  const reps=w.mode==='note'?Math.min(10,Math.max(1,w.reps|0)):1, cols=reps<=2?reps:isPad()?(reps<=3?3:reps<=8?4:5):3;
   const ansHtml=shown?`정답: ${esc(answer)}${!ko2jp?` <span class="sub">(${it.x.r})</span>`:''}${dup.length?` <span class="sub">같은 발음: ${dup.map(y=>kanaChar(y,it.s)).join(', ')}</span>`:''}`:'';
   $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${reps>1?` · 노트 ${reps}번`:''}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
     <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
@@ -1018,6 +1111,8 @@ function renderSettings(){
     <div class="card">
       <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 색상</div><div class="d">시스템은 휴대폰의 다크 모드 설정을 따릅니다</div></div>
         <div class="seg" id="set-theme">${[['system','시스템'],['light','화이트'],['dark','블랙']].map(([v,l])=>`<button data-t="${v}" class="${(S.settings.theme||'system')===v?'on':''}">${l}</button>`).join('')}</div></div>
+      <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 크기</div><div class="d">자동은 화면 폭이 넓으면(패드) 글자와 칸을 크게 보여줍니다 · 현재: ${isPad()?'패드':'휴대폰'} 배치</div></div>
+        <div class="seg" id="set-layout">${[['auto','자동'],['phone','휴대폰'],['pad','패드']].map(([v,l])=>`<button data-l="${v}" class="${(S.settings.layout||'auto')===v?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="set"><div><div class="t">발음 듣기 (TTS)</div><div class="d">기기에 내장된 일본어 음성을 사용합니다</div></div><button class="sw ${S.settings.tts?'on':''}" data-s="tts"></button></div>
       <div class="set"><div><div class="t">음성 테스트</div><div class="d">일본어 음성이 설치되어 있는지 확인</div></div><button class="btn sm" data-s="test">🔊 테스트</button></div>
       <div class="set"><div><div class="t">퀴즈 문제 수</div></div><select id="set-qn">${[5,10,15,20].map(n=>`<option value="${n}" ${S.settings.qn===n?'selected':''}>${n}문제</option>`).join('')}</select></div>
@@ -1031,10 +1126,11 @@ function renderSettings(){
 }
 $('#scr-settings').addEventListener('click',e=>{
   const tb=e.target.closest('#set-theme button'); if(tb){S.settings.theme=tb.dataset.t;save();applyTheme();$$('#set-theme button').forEach(x=>x.classList.toggle('on',x===tb));return}
+  const lb=e.target.closest('#set-layout button'); if(lb){S.settings.layout=lb.dataset.l;save();applyLayout();renderSettings();return}
   const b=e.target.closest('[data-s]'); if(!b)return; const s=b.dataset.s;
   if(s==='tts'){S.settings.tts=!S.settings.tts;save();b.classList.toggle('on',S.settings.tts)}
   else if(s==='test'){speak('こんにちは',true);if(!jaVoice)toast('일본어 음성이 없을 수 있습니다. 기기 TTS 설정을 확인하세요')}
-  else if(s==='reset'){if(confirm('학습 기록을 모두 삭제할까요?')){const th=S.settings.theme;S=clone(DEF);S.settings.theme=th;save();V.list=null;renderSettings();toast('초기화했습니다')}}
+  else if(s==='reset'){if(confirm('학습 기록을 모두 삭제할까요?')){const th=S.settings.theme,ly=S.settings.layout;S=clone(DEF);S.settings.theme=th;S.settings.layout=ly;save();V.list=null;renderSettings();toast('초기화했습니다')}}
 });
 
 /* ════════════════ 시작 ════════════════ */
