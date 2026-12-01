@@ -872,7 +872,7 @@ function renderWrite(){
     <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
     <div class="wcard"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div></div>
     <div class="note c${cols}">${Array.from({length:reps},(_,i)=>`<div class="ncell"><canvas data-ci="${i}"></canvas>${reps>1?`<span class="ni">${i+1}</span>`:''}</div>`).join('')}</div>
-    <div class="wtools"><button class="btn" data-wa="undo">↶ 되돌리기</button><button class="btn ${W.tool==='eraser'?'primary':''}" data-wa="eraser" id="w-eraser">🧽 지우개</button><button class="btn" data-wa="speak">🔊</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
+    <div class="wtools"><button class="btn" data-wa="undo" title="되돌리기">↶ 취소</button><button class="btn ${W.tool==='eraser'?'primary':''}" data-wa="eraser" id="w-eraser">🧽 지우개</button><button class="btn" data-wa="speak">🔊</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
     <div class="epop" id="epop" hidden><div class="lbl">지우개 크기 · 칸 위를 문지르면 그 부분만 지워집니다</div>
       <div class="seg" id="esize">${[['s','작게'],['m','보통'],['l','크게']].map(([v,l])=>`<button data-es="${v}" class="${(w.eraser||'m')===v?'on':''}">${l}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="btn sm grow" data-wa="pen">✏️ 펜으로 돌아가기</button><button class="btn sm grow bad" data-wa="clear">전체 지우기</button></div></div>
