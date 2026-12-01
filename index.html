@@ -150,7 +150,7 @@ h2:first-child{margin-top:0}
 .wrongs .chip{font-size:18px;color:var(--text)}
 /* 플래시카드 */
 .fc{perspective:1000px;margin:8px 0 12px}
-.fc .inner{position:relative;width:100%;min-height:270px;transition:transform .45s;transform-style:preserve-3d}
+.fc .inner{position:relative;width:100%;min-height:330px;transition:transform .45s;transform-style:preserve-3d}
 .fc.flip .inner{transform:rotateY(180deg)}
 .fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;text-align:center;box-shadow:var(--shadow)}
@@ -159,6 +159,17 @@ h2:first-child{margin-top:0}
 .fc .kana{font-size:22px;color:var(--sub);margin-top:6px}
 .fc .yomi{font-size:19px;color:var(--accent);font-weight:600;margin-top:4px}
 .fc .mean{font-size:24px;font-weight:700;margin-top:12px}
+.fc .ex{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;line-height:1.45;width:100%}
+.fc .ex .exjp{font-size:17px;font-weight:600}
+.fc .ex .sub{font-size:12px}
+.fc .ex .yomi{font-size:12px}
+.fc .ex .exko{margin-top:2px}
+.vl .exl{font-size:12px;color:var(--text);margin-top:3px;line-height:1.35}
+.vl .exl .sub{font-size:11px}
+[data-layout="pad"] .fc .ex{font-size:15px}
+[data-layout="pad"] .fc .ex .exjp{font-size:21px}
+[data-layout="pad"] .fc .ex .sub,[data-layout="pad"] .fc .ex .yomi{font-size:14px}
+[data-layout="pad"] .vl .exl{font-size:14px}
 .yomi{color:var(--accent);font-weight:600}
 [data-layout="pad"] .fc .yomi{font-size:23px}
 .fc .tag{position:absolute;top:12px;left:14px;font-size:12px;color:var(--sub);background:var(--bg);padding:3px 10px;border-radius:999px}
@@ -792,6 +803,86 @@ const VOCAB=[
  ['面白い','おもしろい','재미있다','표현'],
  ['静か','しずか','조용하다','표현'],
  ['にぎやか','にぎやか','번화하다, 활기차다','표현'],
+ // ── 문법 항목: [일본어, 읽기, 뜻, 분류, 독음(비우면 자동), '예문|예문 읽기(띄어쓰기)|예문 뜻'] ──
+ // 조사
+ ['は','は','~은/는 (주제를 나타냄)','조사','','私は会社員です|わたし は かいしゃいん です|저는 회사원입니다'],
+ ['が','が','~이/가 (주어)','조사','','雨が降ります|あめ が ふります|비가 내립니다'],
+ ['を','を','~을/를 (목적어)','조사','','水を飲みます|みず を のみます|물을 마십니다'],
+ ['に','に','~에 (시간·장소·대상)','조사','','七時に起きます|しちじ に おきます|7시에 일어납니다'],
+ ['へ','へ','~로, ~에 (방향)','조사','','日本へ行きます|にほん へ いきます|일본에 갑니다'],
+ ['で','で','~에서 (장소), ~로 (수단)','조사','','バスで行きます|バス で いきます|버스로 갑니다'],
+ ['と','と','~와/과, ~하고','조사','','友達と話します|ともだち と はなします|친구와 이야기합니다'],
+ ['も','も','~도','조사','','私も学生です|わたし も がくせい です|저도 학생입니다'],
+ ['の','の','~의, ~의 것','조사','','私の本|わたし の ほん|나의 책'],
+ ['から','から','~부터, ~에서','조사','','九時から始まります|くじ から はじまります|9시부터 시작합니다'],
+ ['まで','まで','~까지','조사','','五時まで働きます|ごじ まで はたらきます|5시까지 일합니다'],
+ ['や','や','~이나, ~랑 (나열)','조사','','パンや卵を買います|パン や たまご を かいます|빵이나 달걀을 삽니다'],
+ ['か','か','~까? (의문)','조사','','学生ですか|がくせい です か|학생입니까?'],
+ ['ね','ね','~네요, ~죠? (동의·확인)','조사','','いい天気ですね|いい てんき です ね|날씨 좋네요'],
+ ['よ','よ','~예요 (강조·알려 줌)','조사','','おいしいですよ|おいしい です よ|맛있어요'],
+ ['より','より','~보다','조사','','電車よりバスが速いです|でんしゃ より バス が はやい です|전철보다 버스가 빠릅니다'],
+ ['だけ','だけ','~만, ~뿐','조사','','一つだけください|ひとつ だけ ください|하나만 주세요'],
+ ['ぐらい','ぐらい','~정도','조사','','十分ぐらいかかります|じゅっぷん ぐらい かかります|10분 정도 걸립니다'],
+ // 어미 (문장 끝)
+ ['〜です','〜です','~입니다','어미','','学生です|がくせい です|학생입니다'],
+ ['〜ですか','〜ですか','~입니까?','어미','','日本人ですか|にほんじん です か|일본인입니까?'],
+ ['〜じゃないです','〜じゃないです','~이 아닙니다','어미','','学生じゃないです|がくせい じゃない です|학생이 아닙니다'],
+ ['〜でした','〜でした','~이었습니다','어미','','昨日は休みでした|きのう は やすみ でした|어제는 휴일이었습니다'],
+ ['〜ます','〜ます','~합니다','어미','','毎日行きます|まいにち いきます|매일 갑니다'],
+ ['〜ません','〜ません','~하지 않습니다','어미','','お酒は飲みません|おさけ は のみません|술은 마시지 않습니다'],
+ ['〜ました','〜ました','~했습니다','어미','','朝ご飯を食べました|あさごはん を たべました|아침을 먹었습니다'],
+ ['〜ませんでした','〜ませんでした','~하지 않았습니다','어미','','昨日は行きませんでした|きのう は いきませんでした|어제는 가지 않았습니다'],
+ ['〜ましょう','〜ましょう','~합시다','어미','','一緒に行きましょう|いっしょ に いきましょう|같이 갑시다'],
+ ['〜ませんか','〜ませんか','~하지 않을래요?','어미','','一緒に食べませんか|いっしょ に たべませんか|같이 먹지 않을래요?'],
+ ['〜たいです','〜たいです','~하고 싶습니다','어미','','日本に行きたいです|にほん に いきたい です|일본에 가고 싶습니다'],
+ ['〜てください','〜てください','~해 주세요','어미','','ちょっと待ってください|ちょっと まって ください|잠깐 기다려 주세요'],
+ ['〜ないでください','〜ないでください','~하지 마세요','어미','','写真を撮らないでください|しゃしん を とらないで ください|사진을 찍지 마세요'],
+ ['〜てもいいですか','〜てもいいですか','~해도 됩니까?','어미','','ここに座ってもいいですか|ここ に すわっても いい です か|여기 앉아도 됩니까?'],
+ ['〜ています','〜ています','~하고 있습니다','어미','','今勉強しています|いま べんきょう しています|지금 공부하고 있습니다'],
+ ['〜ことができます','〜ことができます','~할 수 있습니다','어미','','日本語を話すことができます|にほんご を はなす こと が できます|일본어를 말할 수 있습니다'],
+ ['〜でしょう','〜でしょう','~이겠지요, ~일 거예요','어미','','明日は晴れでしょう|あした は はれ でしょう|내일은 맑겠지요'],
+ ['〜と思います','〜とおもいます','~라고 생각합니다','어미','','いいと思います|いい と おもいます|좋다고 생각합니다'],
+ // 문형 (자주 쓰는 틀)
+ ['〜をください','〜をください','~을 주세요','문형','','水をください|みず を ください|물을 주세요'],
+ ['〜をお願いします','〜をおねがいします','~을 부탁합니다','문형','','予約をお願いします|よやく を おねがいします|예약을 부탁합니다'],
+ ['〜でお願いします','〜でおねがいします','~로 부탁합니다 (방법)','문형','','カードでお願いします|カード で おねがいします|카드로 부탁합니다'],
+ ['〜はどこですか','〜はどこですか','~은 어디예요?','문형','','駅はどこですか|えき は どこ です か|역은 어디예요?'],
+ ['〜はいくらですか','〜はいくらですか','~은 얼마예요?','문형','','これはいくらですか|これ は いくら です か|이건 얼마예요?'],
+ ['〜はありますか','〜はありますか','~은 있나요?','문형','','Wi-Fiはありますか|ワイファイ は あります か|와이파이는 있나요?'],
+ ['〜がほしいです','〜がほしいです','~을 갖고 싶어요','문형','','新しい靴がほしいです|あたらしい くつ が ほしい です|새 신발을 갖고 싶어요'],
+ ['〜が好きです','〜がすきです','~을 좋아해요','문형','','寿司が好きです|すし が すき です|초밥을 좋아해요'],
+ ['〜があります','〜があります','~이 있어요 (사물)','문형','','時間があります|じかん が あります|시간이 있어요'],
+ ['〜がいます','〜がいます','~이 있어요 (사람·동물)','문형','','犬がいます|いぬ が います|개가 있어요'],
+ ['〜と言います','〜といいます','~라고 합니다 (이름 소개)','문형','','田中と言います|たなか と いいます|다나카라고 합니다'],
+ ['〜から来ました','〜からきました','~에서 왔습니다','문형','','韓国から来ました|かんこく から きました|한국에서 왔습니다'],
+ ['〜に行きます','〜にいきます','~에 갑니다','문형','','会社に行きます|かいしゃ に いきます|회사에 갑니다'],
+ ['〜てもらえますか','〜てもらえますか','~해 주실 수 있나요?','문형','','写真を撮ってもらえますか|しゃしん を とって もらえます か|사진 찍어 주실 수 있나요?'],
+ ['〜はどういう意味ですか','〜はどういういみですか','~은 무슨 뜻이에요?','문형','','これはどういう意味ですか|これ は どういう いみ です か|이건 무슨 뜻이에요?'],
+ ['〜はちょっと…','〜はちょっと','~은 좀… (완곡한 거절)','문형','','明日はちょっと…|あした は ちょっと|내일은 좀…'],
+ // 접속 (말과 말을 이어 줌)
+ ['そして','そして','그리고','접속','','朝ご飯を食べて、そして会社に行きます|あさごはん を たべて そして かいしゃ に いきます|아침을 먹고, 그리고 회사에 갑니다'],
+ ['それから','それから','그리고 나서, 그 다음에','접속','','買い物をして、それから帰ります|かいもの を して それから かえります|쇼핑을 하고, 그 다음에 돌아갑니다'],
+ ['でも','でも','하지만, 그렇지만','접속','','高いです。でもおいしいです|たかい です でも おいしい です|비쌉니다. 하지만 맛있습니다'],
+ ['しかし','しかし','그러나','접속','','しかし、時間がありません|しかし じかん が ありません|그러나 시간이 없습니다'],
+ ['だから','だから','그래서, 그러니까','접속','','雨です。だから行きません|あめ です だから いきません|비가 옵니다. 그래서 가지 않습니다'],
+ ['それで','それで','그래서','접속','','それで、どうしましたか|それで どう しました か|그래서, 어떻게 했어요?'],
+ ['また','また','또, 다시','접속','','また来ます|また きます|또 오겠습니다'],
+ ['じゃあ','じゃあ','그럼','접속','','じゃあ、行きましょう|じゃあ いきましょう|그럼, 갑시다'],
+ ['ところで','ところで','그런데 (화제 전환)','접속','','ところで、週末は何をしますか|ところで しゅうまつ は なに を します か|그런데, 주말에는 뭐 해요?'],
+ ['たとえば','たとえば','예를 들면','접속','','たとえば、寿司や天ぷらです|たとえば すし や てんぷら です|예를 들면 초밥이나 튀김입니다'],
+ ['まず','まず','우선, 먼저','접속','','まず、手を洗います|まず て を あらいます|우선 손을 씻습니다'],
+ ['次に','つぎに','다음에, 다음으로','접속','','次に、ご飯を食べます|つぎに ごはん を たべます|다음으로 밥을 먹습니다'],
+ ['最後に','さいごに','마지막으로','접속','','最後に、お茶を飲みます|さいごに おちゃ を のみます|마지막으로 차를 마십니다'],
+ ['もし','もし','만약','접속','','もし雨なら、家にいます|もし あめ なら いえ に います|만약 비라면 집에 있겠습니다'],
+ ['〜けど','〜けど','~지만','접속','','高いけどおいしいです|たかい けど おいしい です|비싸지만 맛있습니다'],
+ ['〜ので','〜ので','~이기 때문에, ~라서','접속','','雨なので行きません|あめ なので いきません|비라서 가지 않습니다'],
+ ['〜から (이유)','〜から','~니까, ~이기 때문에','접속','','寒いから閉めてください|さむい から しめて ください|추우니까 닫아 주세요'],
+ ['〜て (연결)','〜て','~하고, ~해서 (동작 연결)','접속','','朝起きて、ご飯を食べます|あさ おきて ごはん を たべます|아침에 일어나서 밥을 먹습니다'],
+ ['〜たり〜たり','〜たり〜たり','~하거나 ~하거나','접속','','読んだり書いたりします|よんだり かいたり します|읽거나 쓰거나 합니다'],
+ ['〜ながら','〜ながら','~하면서','접속','','音楽を聞きながら勉強します|おんがく を ききながら べんきょう します|음악을 들으면서 공부합니다'],
+ ['〜とき','〜とき','~할 때','접속','','暇なとき、本を読みます|ひま な とき ほん を よみます|한가할 때 책을 읽습니다'],
+ ['〜前に','〜まえに','~하기 전에','접속','','寝る前に歯を磨きます|ねる まえ に はを みがきます|자기 전에 이를 닦습니다'],
+ ['〜後で','〜あとで','~한 후에','접속','','食べた後で散歩します|たべた あと で さんぽ します|먹은 후에 산책합니다'],
 ];
 
 /* ════════════════ 파생 데이터 ════════════════ */
@@ -830,6 +921,10 @@ function toHangul(kana){
       }
       if(one==='ん'){const l=last();if(l&&isHangul(l)&&!hasFinal(l))out[out.length-1]=addFinal(l,4);else out.push('응');lv='';continue}
       if(one==='ー'){if(V_KO[lv])out.push(V_KO[lv]);continue}
+      /* 띄어쓰기로 홀로 선 조사 は → 와, へ → 에 */
+      const alone=((i===0||s[i-1]===' ')&&(i===s.length-1||s[i+1]===' '))||(i>0&&s[i-1]==='〜');
+      if(alone&&one==='は'){out.push('와');lv='a';continue}
+      if(alone&&one==='へ'){out.push('에');lv='e';continue}
       const k=KO_MAP[two]?two:KO_MAP[one]?one:null;
       if(k){out.push(KO_MAP[k]);const r=RO_MAP[k]||'';lv=r[r.length-1];i+=k.length-1;continue}
       out.push(one);lv='';
@@ -837,9 +932,13 @@ function toHangul(kana){
     return out.join('');
   }).join(' / ');
 }
-const WORDS=VOCAB.map(([jp,kana,ko,cat,yomi])=>({id:'v:'+jp,jp,kana,ko,cat,yomi:yomi||toHangul(kana)}));
+const WORDS=VOCAB.map(([jp,kana,ko,cat,yomi,ex])=>{
+  const w={id:'v:'+jp,jp,kana,ko,cat,yomi:yomi||toHangul(kana)};
+  if(ex){const [ejp,ekana,eko]=ex.split('|');w.ex={jp:ejp,kana:ekana,ko:eko||'',yomi:toHangul(ekana||'')}}
+  return w;
+});
 const CATS=[...new Set(WORDS.map(w=>w.cat))];
-const readOf=w=>w.kana.split('/')[0].trim();
+const readOf=w=>w.kana.split('/')[0].replace(/[〜~]/g,'').trim();
 const JP_FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif';
 const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif';
 
@@ -1268,7 +1367,7 @@ function renderVocab(){
   if(!V.list.length){body.innerHTML='<div class="empty">표시할 단어가 없습니다 🎉<br><span class="sub">분류나 필터를 바꿔 보세요</span></div>';return}
   if(V.mode==='list'){
     body.innerHTML=`<div class="sub" style="margin-bottom:8px">${V.list.length}개 · 단어를 누르면 발음, 오른쪽 ○를 누르면 외움 표시</div><ul class="vl">`+
-      V.list.map(w=>`<li data-id="${esc(w.id)}"><div><div class="w jp">${esc(w.jp)}</div><div class="k jp">${w.kana!==w.jp?esc(w.kana)+' · ':''}<span class="yomi">${esc(w.yomi)}</span></div></div><div class="m">${esc(w.ko)}</div><button class="chk ${S.known[w.id]?'on':''}" data-chk="${esc(w.id)}">✓</button></li>`).join('')+'</ul>';
+      V.list.map(w=>`<li data-id="${esc(w.id)}"><div class="grow" style="min-width:0"><div class="w jp">${esc(w.jp)}</div><div class="k jp">${w.kana!==w.jp?esc(w.kana)+' · ':''}<span class="yomi">${esc(w.yomi)}</span></div>${w.ex?`<div class="exl"><span class="jp">${esc(w.ex.jp)}</span> <span class="sub">${esc(w.ex.ko)}</span></div>`:''}</div><div class="m">${esc(w.ko)}</div><button class="chk ${S.known[w.id]?'on':''}" data-chk="${esc(w.id)}">✓</button></li>`).join('')+'</ul>';
     return;
   }
   const w=V.list[V.idx], known=!!S.known[w.id];
@@ -1276,7 +1375,8 @@ function renderVocab(){
   body.innerHTML=`<div class="sub" style="text-align:center">${V.idx+1} / ${V.list.length}</div>
     <div class="fc ${V.flipped?'flip':''}" id="fc"><div class="inner">
       <div class="face front">${badge}<div class="big jp">${esc(w.jp)}</div><div class="hint">탭하여 뒤집기</div></div>
-      <div class="face back">${badge}<div class="big jp">${esc(w.jp)}</div>${w.kana!==w.jp?`<div class="kana jp">${esc(w.kana)}</div>`:''}<div class="yomi">${esc(w.yomi)}</div><div class="mean">${esc(w.ko)}</div></div>
+      <div class="face back">${badge}<div class="big jp">${esc(w.jp)}</div>${w.kana!==w.jp?`<div class="kana jp">${esc(w.kana)}</div>`:''}<div class="yomi">${esc(w.yomi)}</div><div class="mean">${esc(w.ko)}</div>
+        ${w.ex?`<div class="ex"><div class="jp exjp">${esc(w.ex.jp)}</div><div class="sub"><span class="jp">${esc(w.ex.kana)}</span> · <span class="yomi">${esc(w.ex.yomi)}</span></div><div class="exko">${esc(w.ex.ko)}</div></div>`:''}</div>
     </div></div>
     <div class="ctr"><button class="btn" data-v="prev">◀ 이전</button><button class="btn" data-v="speak">🔊 발음</button><button class="btn" data-v="next">다음 ▶</button></div>
     <div class="ctr"><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button></div>`;
