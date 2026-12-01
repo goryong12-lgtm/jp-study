@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c0392b">
+<title>일본어 공부</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --text:#1d1d1f; --sub:#6e6e73; --line:#e4e1db;
+  --accent:#c0392b; --accent-soft:#fdeeea; --ok:#2e8b57; --ok-soft:#e5f4ea; --bad:#c0392b; --bad-soft:#fbe9e7;
+  --nav-h:62px; --radius:16px; --shadow:0 2px 10px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#111214; --card:#1c1d21; --text:#f0f0f0; --sub:#9b9ba3; --line:#2b2c31;
+    --accent:#e4584a; --accent-soft:#3a201c; --ok:#4cc27a; --ok-soft:#173022; --bad:#e4584a; --bad-soft:#3a1d19; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);min-height:100vh}
+body.selbar-on{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px)}
+.jp{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;min-height:52px}
+header h1{font-size:18px;margin:0;font-weight:700}
+header .right{font-size:13px;color:var(--sub)}
+main{padding:14px 16px 0;max-width:640px;margin:0 auto}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+h2{font-size:15px;color:var(--sub);font-weight:600;margin:18px 0 8px;letter-spacing:.2px}
+h2:first-child{margin-top:0}
+.sub{color:var(--sub);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;user-select:none;-webkit-user-select:none}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;border-radius:9px;font-weight:600;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 하단 내비 */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
+  display:flex;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);font-weight:600}
+.nav button .ic{font-size:22px;line-height:1}
+.nav button.on{color:var(--accent)}
+/* 홈 */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.tile .v{font-size:22px;font-weight:800}
+.tile .l{font-size:12px;color:var(--sub);margin-top:2px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick .btn{width:100%;min-height:60px;flex-direction:column;gap:2px;font-size:15px}
+.quick .btn small{font-weight:500;font-size:12px;color:var(--sub)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+/* 문자 표 */
+.kgrid{display:grid;grid-template-columns:38px repeat(5,1fr);gap:6px;align-items:stretch}
+.kgrid.c3{grid-template-columns:38px repeat(3,1fr)}
+.krow{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);font-weight:600;border-radius:10px;min-height:66px;user-select:none;-webkit-user-select:none;line-height:1.2;text-align:center}
+.krow.pick{border:1px dashed var(--line);background:var(--card)}
+.krow.pick:active{background:var(--accent-soft)}
+.kcell{position:relative;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;user-select:none;-webkit-user-select:none;padding:4px 2px}
+.kcell:active{background:var(--accent-soft)}
+.kcell .ch{font-size:26px;line-height:1.1;font-weight:500}
+.kcell .ch.both{font-size:19px;display:flex;gap:5px;line-height:1.15}
+.kcell .ko{font-size:13px;font-weight:600;line-height:1.1}
+.kcell .ro{font-size:10px;color:var(--sub);line-height:1.1}
+.kcell.empty{visibility:hidden}
+.kcell.sel{background:var(--accent-soft);border-color:var(--accent)}
+.kcell.sel::after{content:"✓";position:absolute;top:2px;right:6px;font-size:11px;color:var(--accent);font-weight:800}
+.selbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:29;background:var(--card);border-top:1px solid var(--line);
+  padding:8px 16px;display:none;gap:8px;align-items:center;max-width:640px;margin:0 auto}
+.selbar.on{display:flex}
+.selbar span{flex:1;font-size:13px;font-weight:600}
+/* 쓰기 연습 */
+.wsetup .opt{margin-bottom:14px}
+.wsetup .lbl{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:6px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px 10px;text-align:center;margin-bottom:10px;box-shadow:var(--shadow)}
+.wcard .prompt{font-size:54px;font-weight:600;line-height:1.15}
+.wcard .prompt.jp{font-size:58px}
+.wcard .task{font-size:13px;color:var(--sub);margin-top:2px}
+.wcard .ans{font-size:18px;font-weight:700;margin-top:6px;min-height:26px;color:var(--ok)}
+.pad{position:relative;width:100%;max-width:380px;margin:0 auto 10px;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.wtools{display:flex;gap:8px;margin-bottom:8px}
+.wtools .btn{flex:1;min-height:44px;font-size:14px;padding:8px 6px}
+.wrongs{display:flex;flex-wrap:wrap;gap:8px}
+.wrongs .chip{font-size:18px;color:var(--text)}
+/* 플래시카드 */
+.fc{perspective:1000px;margin:8px 0 12px}
+.fc .inner{position:relative;width:100%;min-height:270px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .inner{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;text-align:center;box-shadow:var(--shadow)}
+.fc .back{transform:rotateY(180deg)}
+.fc .big{font-size:42px;font-weight:600;line-height:1.25}
+.fc .kana{font-size:22px;color:var(--sub);margin-top:6px}
+.fc .mean{font-size:24px;font-weight:700;margin-top:14px}
+.fc .tag{position:absolute;top:12px;left:14px;font-size:12px;color:var(--sub);background:var(--bg);padding:3px 10px;border-radius:999px}
+.fc .st{position:absolute;top:12px;right:14px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:700}
+.fc .hint{position:absolute;bottom:12px;font-size:12px;color:var(--sub)}
+.ctr{display:flex;gap:8px;margin-bottom:8px}
+.ctr .btn{flex:1}
+/* 단어 목록 */
+.vl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.vl li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.vl li:last-child{border-bottom:0}
+.vl .w{font-size:19px;font-weight:600;line-height:1.2}
+.vl .k{font-size:13px;color:var(--sub)}
+.vl .m{font-size:14px;margin-left:auto;text-align:right;color:var(--text);flex:0 1 auto}
+.vl .chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto;color:transparent}
+.vl .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
+/* 퀴즈 */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes .btn{width:100%;min-height:76px;flex-direction:column;gap:3px}
+.modes .btn small{font-weight:500;font-size:12px;color:var(--sub)}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-bottom:6px}
+.bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:20px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;margin-bottom:12px}
+.qbox .q{font-size:44px;font-weight:600;line-height:1.25}
+.qbox .q.small{font-size:28px}
+.qbox .q.kana{font-size:76px;line-height:1.1}
+.qbox .qs{font-size:16px;color:var(--sub);margin-top:6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices .btn{width:100%;min-height:66px;font-size:19px;font-weight:600;flex-direction:column;gap:2px;white-space:normal;line-height:1.25;padding:10px 8px}
+.choices .btn small{font-size:12px;color:var(--sub);font-weight:500}
+.choices .btn.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.choices .btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.choices .btn.dim{opacity:.4}
+.fb{margin-top:12px;text-align:center;font-weight:700;min-height:24px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{font-size:52px;font-weight:800;text-align:center;margin:6px 0;line-height:1.1}
+/* 설정 */
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border-bottom:0;padding-bottom:0}
+.set .t{font-weight:600}.set .d{font-size:12px;color:var(--sub)}
+.sw{width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--ok)}.sw.on::after{left:23px}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+/* 바텀시트 · 토스트 */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+.backdrop.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:22px 22px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .28s;max-width:640px;margin:0 auto;text-align:center}
+.sheet.on{transform:translateY(0)}
+.sheet .grab{width:40px;height:5px;background:var(--line);border-radius:999px;margin:0 auto 14px}
+.sheet .huge{font-size:88px;line-height:1.1;font-weight:500}
+.sheet .ro{font-size:22px;font-weight:700;margin-top:6px}
+.sheet .alt{font-size:15px;color:var(--sub);margin-top:4px}
+.sheet .acts{display:flex;gap:8px;margin-top:18px}
+.sheet .acts .btn{flex:1;padding:10px 8px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);
+  padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:50;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+</style>
+</head>
+<body>
+<header><h1 id="title">일본어 공부</h1><div class="right" id="hdr-right"></div></header>
+<main>
+
+<!-- ───────── 홈 ───────── -->
+<section class="screen on" id="scr-home">
+  <div class="tiles" id="home-tiles"></div>
+  <h2>바로 시작</h2>
+  <div class="quick">
+    <button class="btn" data-nav="write"><span>✍️ 쓰기 연습</span><small>한글 ↔ 가나 손글씨</small></button>
+    <button class="btn" data-nav="kana"><span>문자 표</span><small class="jp">あ・ア 청음·탁음·반탁음·요음</small></button>
+    <button class="btn" data-q="hira"><span>히라가나 퀴즈</span><small class="jp">あいうえお</small></button>
+    <button class="btn" data-q="kata"><span>가타카나 퀴즈</span><small class="jp">アイウエオ</small></button>
+    <button class="btn" data-q="vko"><span>단어 퀴즈</span><small>일본어 → 뜻</small></button>
+    <button class="btn" data-nav="vocab"><span>단어 카드</span><small>플래시카드 학습</small></button>
+  </div>
+  <div id="home-weak" style="margin-top:10px"></div>
+  <h2>최근 기록</h2>
+  <div class="card"><ul class="hist" id="home-hist"></ul></div>
+</section>
+
+<!-- ───────── 문자 ───────── -->
+<section class="screen" id="scr-kana">
+  <div class="seg" id="kana-seg"><button data-k="h" class="on">히라가나</button><button data-k="k">가타카나</button><button data-k="b">둘 다</button></div>
+  <div class="chips" id="kana-chips" style="margin-top:8px"></div>
+  <div class="row" style="margin:0 0 8px"><p class="sub grow" id="kana-hint" style="margin:0"></p><button class="chip" id="kana-pick">✍️ 글자 고르기</button></div>
+  <div id="kana-body"></div>
+</section>
+
+<!-- ───────── 쓰기 연습 ───────── -->
+<section class="screen" id="scr-write"><div id="write-body"></div></section>
+
+<!-- ───────── 단어장 ───────── -->
+<section class="screen" id="scr-vocab">
+  <div class="chips" id="v-chips"></div>
+  <div class="row" style="margin-bottom:10px">
+    <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button></div>
+    <button class="chip" id="v-unk">모르는 것만</button>
+    <button class="chip" id="v-shf" title="섞기">🔀</button>
+  </div>
+  <div id="v-body"></div>
+</section>
+
+<!-- ───────── 퀴즈 ───────── -->
+<section class="screen" id="scr-quiz"><div id="quiz-body"></div></section>
+
+<!-- ───────── 설정 ───────── -->
+<section class="screen" id="scr-settings"><div id="set-body"></div></section>
+
+</main>
+
+<nav class="nav">
+  <button data-scr="home" class="on"><span class="ic">🏠</span>홈</button>
+  <button data-scr="kana"><span class="ic jp">あ</span>문자</button>
+  <button data-scr="write"><span class="ic">✍️</span>쓰기</button>
+  <button data-scr="vocab"><span class="ic">📖</span>단어</button>
+  <button data-scr="quiz"><span class="ic">❓</span>퀴즈</button>
+  <button data-scr="settings"><span class="ic">⚙️</span>설정</button>
+</nav>
+<div class="selbar" id="selbar"><span id="sel-n"></span><button class="btn sm" data-sel="all">전체</button><button class="btn sm" data-sel="none">해제</button><button class="btn sm primary" data-sel="go">쓰기 연습 ▶</button></div>
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   데이터 ① 가나 (히라가나 기준, 가타카나는 자동 변환)
+   형식: [히라가나, 로마자, 한글 발음]
+   ════════════════════════════════════════════ */
+const KANA_GROUPS=[
+ {key:'sei',name:'청음 (清音)',rows:[
+  [['あ','a','아'],['い','i','이'],['う','u','우'],['え','e','에'],['お','o','오']],
+  [['か','ka','카'],['き','ki','키'],['く','ku','쿠'],['け','ke','케'],['こ','ko','코']],
+  [['さ','sa','사'],['し','shi','시'],['す','su','스'],['せ','se','세'],['そ','so','소']],
+  [['た','ta','타'],['ち','chi','치'],['つ','tsu','츠'],['て','te','테'],['と','to','토']],
+  [['な','na','나'],['に','ni','니'],['ぬ','nu','누'],['ね','ne','네'],['の','no','노']],
+  [['は','ha','하'],['ひ','hi','히'],['ふ','fu','후'],['へ','he','헤'],['ほ','ho','호']],
+  [['ま','ma','마'],['み','mi','미'],['む','mu','무'],['め','me','메'],['も','mo','모']],
+  [['や','ya','야'],null,['ゆ','yu','유'],null,['よ','yo','요']],
+  [['ら','ra','라'],['り','ri','리'],['る','ru','루'],['れ','re','레'],['ろ','ro','로']],
+  [['わ','wa','와'],null,null,null,['を','wo','오']],
+  [['ん','n','응'],null,null,null,null],
+ ]},
+ {key:'daku',name:'탁음 (濁音)',rows:[
+  [['が','ga','가'],['ぎ','gi','기'],['ぐ','gu','구'],['げ','ge','게'],['ご','go','고']],
+  [['ざ','za','자'],['じ','ji','지'],['ず','zu','즈'],['ぜ','ze','제'],['ぞ','zo','조']],
+  [['だ','da','다'],['ぢ','ji','지'],['づ','zu','즈'],['で','de','데'],['ど','do','도']],
+  [['ば','ba','바'],['び','bi','비'],['ぶ','bu','부'],['べ','be','베'],['ぼ','bo','보']],
+ ]},
+ {key:'han',name:'반탁음 (半濁音)',rows:[
+  [['ぱ','pa','파'],['ぴ','pi','피'],['ぷ','pu','푸'],['ぺ','pe','페'],['ぽ','po','포']],
+ ]},
+ {key:'yo',name:'요음 (拗音)',cols:3,rows:[
+  [['きゃ','kya','캬'],['きゅ','kyu','큐'],['きょ','kyo','쿄']],
+  [['しゃ','sha','샤'],['しゅ','shu','슈'],['しょ','sho','쇼']],
+  [['ちゃ','cha','챠'],['ちゅ','chu','츄'],['ちょ','cho','쵸']],
+  [['にゃ','nya','냐'],['にゅ','nyu','뉴'],['にょ','nyo','뇨']],
+  [['ひゃ','hya','햐'],['ひゅ','hyu','휴'],['ひょ','hyo','효']],
+  [['みゃ','mya','먀'],['みゅ','myu','뮤'],['みょ','myo','묘']],
+  [['りゃ','rya','랴'],['りゅ','ryu','류'],['りょ','ryo','료']],
+  [['ぎゃ','gya','갸'],['ぎゅ','gyu','규'],['ぎょ','gyo','교']],
+  [['じゃ','ja','자'],['じゅ','ju','주'],['じょ','jo','조']],
+  [['びゃ','bya','뱌'],['びゅ','byu','뷰'],['びょ','byo','뵤']],
+  [['ぴゃ','pya','퍄'],['ぴゅ','pyu','퓨'],['ぴょ','pyo','표']],
+ ]},
+];
+const GROUP_NAMES={sei:'청음',daku:'탁음',han:'반탁음',yo:'요음'};
+
+/* ════════════════════════════════════════════
+   데이터 ② 기초 단어 (N5 수준)
+   형식: [일본어, 읽기(히라가나), 뜻, 분류]
+   ※ 단어를 추가하려면 이 배열에 한 줄만 추가하면 됩니다.
+   ════════════════════════════════════════════ */
+const VOCAB=[
+ // 인사·표현
+ ['おはようございます','おはようございます','안녕하세요 (아침 인사)','인사'],
+ ['こんにちは','こんにちは','안녕하세요 (낮 인사)','인사'],
+ ['こんばんは','こんばんは','안녕하세요 (저녁 인사)','인사'],
+ ['ありがとうございます','ありがとうございます','감사합니다','인사'],
+ ['すみません','すみません','죄송합니다 / 실례합니다','인사'],
+ ['はい','はい','네','인사'],
+ ['いいえ','いいえ','아니요','인사'],
+ ['おやすみなさい','おやすみなさい','안녕히 주무세요','인사'],
+ ['さようなら','さようなら','안녕히 가세요','인사'],
+ ['お願いします','おねがいします','부탁합니다','인사'],
+ ['いただきます','いただきます','잘 먹겠습니다','인사'],
+ ['ごちそうさまでした','ごちそうさまでした','잘 먹었습니다','인사'],
+ ['はじめまして','はじめまして','처음 뵙겠습니다','인사'],
+ ['どういたしまして','どういたしまして','천만에요','인사'],
+ ['わかりました','わかりました','알겠습니다','인사'],
+ ['大丈夫です','だいじょうぶです','괜찮습니다','인사'],
+ // 숫자
+ ['一','いち','1, 하나','숫자'],
+ ['二','に','2, 둘','숫자'],
+ ['三','さん','3, 셋','숫자'],
+ ['四','よん / し','4, 넷','숫자'],
+ ['五','ご','5, 다섯','숫자'],
+ ['六','ろく','6, 여섯','숫자'],
+ ['七','なな / しち','7, 일곱','숫자'],
+ ['八','はち','8, 여덟','숫자'],
+ ['九','きゅう / く','9, 아홉','숫자'],
+ ['十','じゅう','10, 열','숫자'],
+ ['百','ひゃく','100, 백','숫자'],
+ ['千','せん','1000, 천','숫자'],
+ ['万','まん','10000, 만','숫자'],
+ ['円','えん','엔 (화폐 단위)','숫자'],
+ // 시간
+ ['今日','きょう','오늘','시간'],
+ ['明日','あした','내일','시간'],
+ ['昨日','きのう','어제','시간'],
+ ['今','いま','지금','시간'],
+ ['朝','あさ','아침','시간'],
+ ['昼','ひる','낮, 점심','시간'],
+ ['夜','よる','밤','시간'],
+ ['時間','じかん','시간','시간'],
+ ['毎日','まいにち','매일','시간'],
+ ['週末','しゅうまつ','주말','시간'],
+ ['月曜日','げつようび','월요일','시간'],
+ ['日曜日','にちようび','일요일','시간'],
+ ['年','とし / ねん','해, 년','시간'],
+ ['月','つき / がつ','달, 월','시간'],
+ // 사람
+ ['私','わたし','나, 저','사람'],
+ ['あなた','あなた','당신','사람'],
+ ['友達','ともだち','친구','사람'],
+ ['家族','かぞく','가족','사람'],
+ ['父','ちち','아버지 (자기 가족)','사람'],
+ ['母','はは','어머니 (자기 가족)','사람'],
+ ['人','ひと','사람','사람'],
+ ['先生','せんせい','선생님','사람'],
+ ['学生','がくせい','학생','사람'],
+ ['会社員','かいしゃいん','회사원','사람'],
+ ['子供','こども','아이','사람'],
+ ['男','おとこ','남자','사람'],
+ ['女','おんな','여자','사람'],
+ // 음식
+ ['水','みず','물','음식'],
+ ['ご飯','ごはん','밥, 식사','음식'],
+ ['肉','にく','고기','음식'],
+ ['魚','さかな','생선','음식'],
+ ['お茶','おちゃ','차','음식'],
+ ['コーヒー','コーヒー','커피','음식'],
+ ['パン','パン','빵','음식'],
+ ['野菜','やさい','채소','음식'],
+ ['卵','たまご','달걀','음식'],
+ ['牛乳','ぎゅうにゅう','우유','음식'],
+ ['お酒','おさけ','술','음식'],
+ ['果物','くだもの','과일','음식'],
+ // 장소
+ ['家','いえ','집','장소'],
+ ['学校','がっこう','학교','장소'],
+ ['会社','かいしゃ','회사','장소'],
+ ['駅','えき','역','장소'],
+ ['店','みせ','가게','장소'],
+ ['病院','びょういん','병원','장소'],
+ ['銀行','ぎんこう','은행','장소'],
+ ['トイレ','トイレ','화장실','장소'],
+ ['日本','にほん','일본','장소'],
+ ['韓国','かんこく','한국','장소'],
+ ['部屋','へや','방','장소'],
+ ['公園','こうえん','공원','장소'],
+ ['空港','くうこう','공항','장소'],
+ // 동사
+ ['食べる','たべる','먹다','동사'],
+ ['飲む','のむ','마시다','동사'],
+ ['行く','いく','가다','동사'],
+ ['来る','くる','오다','동사'],
+ ['見る','みる','보다','동사'],
+ ['聞く','きく','듣다, 묻다','동사'],
+ ['読む','よむ','읽다','동사'],
+ ['書く','かく','쓰다','동사'],
+ ['話す','はなす','말하다','동사'],
+ ['買う','かう','사다','동사'],
+ ['する','する','하다','동사'],
+ ['ある','ある','있다 (사물)','동사'],
+ ['いる','いる','있다 (사람·동물)','동사'],
+ ['寝る','ねる','자다','동사'],
+ ['起きる','おきる','일어나다','동사'],
+ ['働く','はたらく','일하다','동사'],
+ ['勉強する','べんきょうする','공부하다','동사'],
+ ['帰る','かえる','돌아가다','동사'],
+ ['会う','あう','만나다','동사'],
+ ['待つ','まつ','기다리다','동사'],
+ ['作る','つくる','만들다','동사'],
+ ['使う','つかう','사용하다','동사'],
+ // 형용사
+ ['大きい','おおきい','크다','형용사'],
+ ['小さい','ちいさい','작다','형용사'],
+ ['高い','たかい','높다, 비싸다','형용사'],
+ ['安い','やすい','싸다','형용사'],
+ ['新しい','あたらしい','새롭다','형용사'],
+ ['古い','ふるい','오래되다, 낡다','형용사'],
+ ['いい','いい','좋다','형용사'],
+ ['悪い','わるい','나쁘다','형용사'],
+ ['暑い','あつい','덥다','형용사'],
+ ['寒い','さむい','춥다','형용사'],
+ ['おいしい','おいしい','맛있다','형용사'],
+ ['楽しい','たのしい','즐겁다','형용사'],
+ ['難しい','むずかしい','어렵다','형용사'],
+ ['簡単','かんたん','간단하다','형용사'],
+ ['好き','すき','좋아하다','형용사'],
+ ['きれい','きれい','예쁘다, 깨끗하다','형용사'],
+ ['忙しい','いそがしい','바쁘다','형용사'],
+ ['早い','はやい','이르다, 빠르다','형용사'],
+ // 사물·기타
+ ['本','ほん','책','사물'],
+ ['車','くるま','자동차','사물'],
+ ['電話','でんわ','전화','사물'],
+ ['お金','おかね','돈','사물'],
+ ['名前','なまえ','이름','사물'],
+ ['仕事','しごと','일, 직업','사물'],
+ ['電車','でんしゃ','전철','사물'],
+ ['天気','てんき','날씨','사물'],
+ ['雨','あめ','비','사물'],
+ ['時計','とけい','시계','사물'],
+ ['写真','しゃしん','사진','사물'],
+ ['携帯','けいたい','휴대폰','사물'],
+];
+
+/* ════════════════ 파생 데이터 ════════════════ */
+const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const KANA_ALL=KANA_GROUPS.flatMap(g=>g.rows.flatMap(row=>{
+  const rowKey=row.find(Boolean)[0];
+  return row.filter(Boolean).map(([h,r,ko])=>({id:'k:'+h,h,k:toKata(h),r,ko,g:g.key,rowKey}));
+}));
+const KANA_BY_H=Object.fromEntries(KANA_ALL.map(x=>[x.h,x]));
+const WORDS=VOCAB.map(([jp,kana,ko,cat])=>({id:'v:'+jp,jp,kana,ko,cat}));
+const CATS=[...new Set(WORDS.map(w=>w.cat))];
+const readOf=w=>w.kana.split('/')[0].trim();
+const JP_FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif';
+const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif';
+
+/* ════════════════ 저장소 (localStorage) ════════════════ */
+const KEY='jp-study-v1';
+const DEF={known:{},wrong:{},quiz:{total:0,correct:0,history:[]},settings:{tts:true,qn:10,write:{script:'h',dir:'ko2jp',trace:false}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=load();
+function load(){
+  try{
+    const j=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!j)return clone(DEF);
+    const js=j.settings||{};
+    return {known:j.known||{},wrong:j.wrong||{},quiz:Object.assign({total:0,correct:0,history:[]},j.quiz||{}),
+      settings:Object.assign({},clone(DEF.settings),js,{write:Object.assign({},clone(DEF.settings.write),js.write||{})})};
+  }catch(e){return clone(DEF)}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ════════════════ 유틸 ════════════════ */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function pickDistinct(arr,n,key,excl){const seen=new Set(excl);const out=[];for(const x of shuffle(arr)){const k=key(x);if(seen.has(k))continue;seen.add(k);out.push(x);if(out.length===n)break}return out}
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
+
+/* 발음 (기기 내장 TTS, 오프라인 동작) */
+let jaVoice=null;
+function pickVoice(){try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t,force){
+  if(!S.settings.tts&&!force)return;
+  if(!('speechSynthesis' in window)){toast('이 브라우저는 음성을 지원하지 않습니다');return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.85;if(jaVoice)u.voice=jaVoice;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* 바텀시트 */
+function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#backdrop').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#backdrop').classList.remove('on')}
+$('#backdrop').addEventListener('click',closeSheet);
+
+/* ════════════════ 화면 전환 ════════════════ */
+const TITLES={home:'일본어 공부',kana:'문자 (かな)',write:'쓰기 연습',vocab:'단어장',quiz:'퀴즈',settings:'설정'};
+function show(name){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));
+  $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.scr===name));
+  $('#title').textContent=TITLES[name];
+  window.scrollTo(0,0);
+  if(name==='home')renderHome();
+  else if(name==='kana')renderKana();
+  else if(name==='write'){if(W.active)renderWrite();else renderWriteSetup()}
+  else if(name==='vocab')renderVocab();
+  else if(name==='quiz'){if(!Q.active)renderQuizMenu()}
+  else if(name==='settings')renderSettings();
+  updateSelbar();
+}
+$$('.nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.scr)));
+document.addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav]'); if(n){show(n.dataset.nav);return}
+  const q=e.target.closest('[data-q]'); if(q){if(!$('#scr-quiz').classList.contains('on'))show('quiz');startQuiz(q.dataset.q)}
+});
+
+/* ════════════════ 홈 ════════════════ */
+function renderHome(){
+  const knownN=WORDS.filter(w=>S.known[w.id]).length;
+  const rate=S.quiz.total?Math.round(S.quiz.correct/S.quiz.total*100):0;
+  const td=today(), todayN=S.quiz.history.filter(h=>h.d===td).reduce((a,h)=>a+h.n,0);
+  const weak=Object.keys(S.wrong).filter(k=>S.wrong[k]>0).length;
+  $('#hdr-right').textContent=td;
+  $('#home-tiles').innerHTML=
+    `<div class="tile"><div class="v">${knownN}<span class="sub">/${WORDS.length}</span></div><div class="l">외운 단어</div></div>
+     <div class="tile"><div class="v">${rate}%</div><div class="l">퀴즈 정답률</div></div>
+     <div class="tile"><div class="v">${todayN}</div><div class="l">오늘 푼 문제</div></div>`;
+  $('#home-weak').innerHTML=weak?`<button class="btn block bad" data-q="weak">⚠️ 틀린 문제 복습 (${weak}개)</button>`:'';
+  const h=S.quiz.history.slice(-5).reverse();
+  $('#home-hist').innerHTML=h.length
+    ?h.map(x=>`<li><span>${x.d.slice(5).replace('-','/')} · ${esc(x.m)}</span><b>${x.c} / ${x.n}</b></li>`).join('')
+    :'<li class="sub">아직 기록이 없습니다. 위에서 바로 시작해 보세요!</li>';
+}
+
+/* ════════════════ 문자 표 ════════════════ */
+const K={script:'h',group:'all',pick:false,sel:new Set()};
+function kanaVisible(){return KANA_ALL.filter(x=>K.group==='all'||x.g===K.group)}
+function kanaChar(x,s){return s==='k'?x.k:x.h}
+function cellHtml(c){
+  const x=KANA_BY_H[c[0]];
+  const ch=K.script==='b'
+    ?`<span class="ch jp both"><span>${x.h}</span><span>${x.k}</span></span>`
+    :`<span class="ch jp">${kanaChar(x,K.script)}</span>`;
+  return `<button class="kcell ${K.sel.has(x.h)?'sel':''}" data-h="${x.h}">${ch}<span class="ko">${x.ko}</span><span class="ro">${x.r}</span></button>`;
+}
+function renderKana(){
+  $$('#kana-seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===K.script));
+  $('#kana-chips').innerHTML=[['all','전체'],...KANA_GROUPS.map(g=>[g.key,GROUP_NAMES[g.key]])]
+    .map(([k,n])=>`<button class="chip ${K.group===k?'on':''}" data-g="${k}">${n}</button>`).join('');
+  const pick=$('#kana-pick'); pick.classList.toggle('on',K.pick); pick.textContent=K.pick?'✓ 고르기 끝':'✍️ 글자 고르기';
+  $('#kana-hint').textContent=K.pick?'연습할 글자를 누르세요. 행 이름을 누르면 그 행 전체가 선택됩니다':'글자를 누르면 발음과 설명이 나옵니다';
+  $('#kana-body').innerHTML=KANA_GROUPS.filter(g=>K.group==='all'||g.key===K.group).map(g=>
+    `<h2>${g.name}</h2><div class="kgrid ${g.cols===3?'c3':''}">`+
+    g.rows.map(r=>{
+      const first=r.find(Boolean)[0], lab=(K.script==='k'?toKata(first):first)+'행';
+      const head=K.pick?`<button class="krow pick jp" data-row="${first}">${lab}</button>`:`<div class="krow jp">${lab}</div>`;
+      return head+r.map(c=>c?cellHtml(c):'<div class="kcell empty"></div>').join('');
+    }).join('')+'</div>').join('');
+  updateSelbar();
+}
+function updateSelbar(){
+  const on=K.pick&&$('#scr-kana').classList.contains('on');
+  $('#selbar').classList.toggle('on',on); document.body.classList.toggle('selbar-on',on);
+  $('#sel-n').textContent=`${K.sel.size}개 선택`;
+}
+$('#kana-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;K.script=b.dataset.k;renderKana()});
+$('#kana-chips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;K.group=b.dataset.g;renderKana()});
+$('#kana-pick').addEventListener('click',()=>{K.pick=!K.pick;renderKana();if(K.pick&&!K.sel.size)toast('글자나 행 이름을 눌러 고르세요')});
+$('#kana-body').addEventListener('click',e=>{
+  const row=e.target.closest('[data-row]');
+  if(row){
+    if(!K.pick)return;
+    const first=row.dataset.row, g=KANA_BY_H[first].g;
+    const items=KANA_ALL.filter(x=>x.g===g&&x.rowKey===first);
+    const all=items.every(x=>K.sel.has(x.h));
+    items.forEach(x=>all?K.sel.delete(x.h):K.sel.add(x.h));
+    renderKana(); return;
+  }
+  const b=e.target.closest('.kcell'); if(!b||!b.dataset.h)return;
+  if(K.pick){const h=b.dataset.h;if(K.sel.has(h))K.sel.delete(h);else K.sel.add(h);b.classList.toggle('sel',K.sel.has(h));updateSelbar()}
+  else openKana(b.dataset.h);
+});
+$('#selbar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sel]'); if(!b)return; const a=b.dataset.sel;
+  if(a==='all')kanaVisible().forEach(x=>K.sel.add(x.h));
+  else if(a==='none')K.sel.clear();
+  else if(a==='go'){
+    if(!K.sel.size){toast('글자를 먼저 골라 주세요');return}
+    W.range={type:'sel',items:KANA_ALL.filter(x=>K.sel.has(x.h))}; W.active=false; show('write'); return;
+  }
+  renderKana();
+});
+function openKana(h){
+  const k=KANA_BY_H[h]; if(!k)return;
+  const ch=K.script==='k'?k.k:k.h, alt=K.script==='k'?k.h:k.k;
+  openSheet(`<div class="huge jp">${ch}</div><div class="ro">${k.ko} <span class="sub" style="font-size:16px">${k.r}</span></div>
+    <div class="alt">${K.script==='k'?'히라가나':'가타카나'}: <span class="jp" style="font-size:20px">${alt}</span> · ${GROUP_NAMES[k.g]} <span class="jp">${k.rowKey}</span>행</div>
+    <div class="acts"><button class="btn primary" id="sh-speak">🔊 듣기</button><button class="btn" id="sh-write">✍️ 쓰기</button><button class="btn" id="sh-close">닫기</button></div>`);
+  $('#sh-speak').onclick=()=>speak(ch,true); $('#sh-close').onclick=closeSheet;
+  $('#sh-write').onclick=()=>{closeSheet();W.range={type:'sel',items:[k]};W.active=false;show('write')};
+  speak(ch);
+}
+
+/* ════════════════ 쓰기 연습 ════════════════ */
+const W={active:false,range:{type:'g',g:'sei'},queue:[],i:0,revealed:false,ok:0,wrong:[],strokes:[],cur:null,canvas:null,ctx:null,guide:null,guideJp:true};
+const WS=()=>S.settings.write;
+function rangeItems(){const r=W.range;if(r.type==='sel')return r.items;return r.g==='all'?KANA_ALL:KANA_ALL.filter(x=>x.g===r.g)}
+function rangeLabel(){const r=W.range;return r.type==='sel'?`고른 글자 ${r.items.length}개`:`${r.g==='all'?'전체':GROUP_NAMES[r.g]} ${rangeItems().length}개`}
+function renderWriteSetup(){
+  const w=WS(), n=rangeItems().length, total=n*(w.script==='b'?2:1);
+  const seg=(key,opts)=>`<div class="seg" data-wseg="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${w[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
+  $('#write-body').innerHTML=`<div class="card wsetup">
+    <div class="opt"><div class="lbl">연습 범위 · <b style="color:var(--text)">${rangeLabel()}</b></div>
+      <div class="chips wrap" style="padding-bottom:0">${[['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음'],['all','전체']]
+        .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
+        <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">표에서 직접 고르기…</button></div></div>
+    <div class="opt"><div class="lbl">글자</div>${seg('script',[['h','히라가나'],['k','가타카나'],['b','둘 다']])}</div>
+    <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}
+      <div class="sub" style="margin-top:6px">${w.dir==='ko2jp'?'한글 발음(아)을 보고 가나(あ)를 씁니다':w.dir==='jp2ko'?'가나(あ)를 보고 한글 발음(아)을 씁니다':'두 방향이 무작위로 섞여 나옵니다'}</div></div>
+    <div class="set" style="border:0;padding:4px 0 0"><div><div class="t">보고 따라 쓰기</div><div class="d">정답 글자를 처음부터 연하게 보여줍니다 (채점 없음)</div></div><button class="sw ${w.trace?'on':''}" data-wtrace></button></div>
+  </div>
+  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${total}문제)</button>
+  <div class="sub" style="text-align:center;margin-top:10px">손가락이나 펜으로 칸에 직접 씁니다 · 정답 보기 후 맞았는지 스스로 표시하면 틀린 글자가 복습 목록에 남습니다</div>`;
+}
+function startWrite(items,queue){
+  const w=WS(); let q=queue;
+  if(!q){
+    const scripts=w.script==='b'?['h','k']:[w.script];
+    q=[]; (items||rangeItems()).forEach(x=>scripts.forEach(s=>q.push({x,s,dir:w.dir==='mix'?(Math.random()<.5?'ko2jp':'jp2ko'):w.dir})));
+  }
+  if(!q.length){toast('연습할 글자가 없습니다');return}
+  Object.assign(W,{active:true,queue:shuffle(q),i:0,revealed:false,ok:0,wrong:[]});
+  renderWrite();
+}
+function renderWrite(){
+  const it=W.queue[W.i], n=W.queue.length, w=WS();
+  const jp=kanaChar(it.x,it.s), scriptName=it.s==='h'?'히라가나':'가타카나', ko2jp=it.dir==='ko2jp';
+  const prompt=ko2jp?it.x.ko:jp, answer=ko2jp?jp:it.x.ko;
+  const dup=ko2jp?KANA_ALL.filter(y=>y.ko===it.x.ko&&y!==it.x):[];
+  const hint=ko2jp?`${scriptName}로 쓰세요 <span class="sub">(${it.x.r})</span>${dup.length?` · ${GROUP_NAMES[it.x.g]} <span class="jp">${it.x.rowKey}</span>행`:''}`:`한글 발음을 쓰세요 <span class="sub">(${scriptName})</span>`;
+  const shown=W.revealed||w.trace;
+  const ansHtml=shown?`정답: ${esc(answer)}${!ko2jp?` <span class="sub">(${it.x.r})</span>`:''}${dup.length?` <span class="sub">같은 발음: ${dup.map(y=>kanaChar(y,it.s)).join(', ')}</span>`:''}`:'';
+  $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
+    <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
+    <div class="wcard"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div></div>
+    <div class="pad"><canvas id="pad"></canvas></div>
+    <div class="wtools"><button class="btn" data-wa="undo">↶ 한 획</button><button class="btn" data-wa="clear">지우기</button><button class="btn" data-wa="speak">🔊</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
+    ${shown
+      ?(w.trace?'<div class="wtools"><button class="btn primary" data-wa="next">다음 ▶</button></div>'
+               :'<div class="wtools"><button class="btn bad" data-wa="bad">❌ 틀렸어요</button><button class="btn ok" data-wa="good">✅ 맞았어요</button></div>')
+      :'<div class="wtools"><button class="btn" data-wa="skip">건너뛰기 ▶</button></div>'}
+    <div class="row" style="margin-top:4px"><button class="btn sm" data-wa="quit">그만두기</button><span class="sub grow" style="text-align:right">${w.trace?'':`맞음 ${W.ok} · 틀림 ${W.wrong.length}`}</span></div>`;
+  setupPad(shown?answer:null,ko2jp);
+}
+/* 손글씨 캔버스 */
+function setupPad(guide,guideJp){
+  const c=$('#pad'); W.canvas=c; W.ctx=c.getContext('2d'); W.guide=guide; W.guideJp=guideJp; W.strokes=[]; W.cur=null;
+  const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}W.cur=[pt(e)];W.strokes.push(W.cur);drawPad()};
+  c.onpointermove=e=>{if(!W.cur)return;e.preventDefault();W.cur.push(pt(e));drawPad()};
+  c.onpointerup=c.onpointercancel=c.onpointerleave=()=>{W.cur=null};
+  resizePad();
+}
+function resizePad(){const c=W.canvas;if(!c||!c.isConnected)return;const dpr=window.devicePixelRatio||1;const s=c.parentElement.clientWidth||300;c.width=Math.round(s*dpr);c.height=Math.round(s*dpr);drawPad()}
+function drawPad(){
+  const c=W.canvas,ctx=W.ctx; if(!c||!ctx)return; const s=c.width;
+  const cs=getComputedStyle(document.documentElement), col=v=>cs.getPropertyValue(v).trim();
+  ctx.clearRect(0,0,s,s);
+  ctx.save(); ctx.strokeStyle=col('--line'); ctx.lineWidth=Math.max(1,s/400); ctx.setLineDash([s/60,s/60]);
+  ctx.beginPath(); ctx.moveTo(s/2,0); ctx.lineTo(s/2,s); ctx.moveTo(0,s/2); ctx.lineTo(s,s/2); ctx.stroke(); ctx.restore();
+  if(W.guide){
+    ctx.save(); ctx.fillStyle=col('--text'); ctx.globalAlpha=.13;
+    const len=[...W.guide].length; ctx.font=`500 ${len>1?s*.5:s*.74}px ${W.guideJp?JP_FONT:KO_FONT}`;
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(W.guide,s/2,s/2+s*.02); ctx.restore();
+  }
+  ctx.save(); ctx.strokeStyle=col('--text'); ctx.lineWidth=s/40; ctx.lineCap='round'; ctx.lineJoin='round';
+  for(const st of W.strokes){
+    ctx.beginPath(); st.forEach(([x,y],i)=>i?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));
+    if(st.length===1)ctx.lineTo(st[0][0]*s+.1,st[0][1]*s);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+window.addEventListener('resize',()=>{if($('#scr-write').classList.contains('on'))resizePad()});
+function nextW(ok){
+  const it=W.queue[W.i];
+  if(ok===true){W.ok++;if(S.wrong[it.x.id]){S.wrong[it.x.id]--;if(S.wrong[it.x.id]<=0)delete S.wrong[it.x.id]}save()}
+  else if(ok===false){W.wrong.push(it);S.wrong[it.x.id]=(S.wrong[it.x.id]||0)+1;save()}
+  W.i++; W.revealed=false;
+  if(W.i>=W.queue.length)finishWrite(); else renderWrite();
+}
+function finishWrite(){
+  W.active=false; const n=W.queue.length, trace=WS().trace;
+  if(!trace){S.quiz.history.push({d:today(),m:'쓰기 연습',c:W.ok,n});if(S.quiz.history.length>50)S.quiz.history=S.quiz.history.slice(-50);save()}
+  const pct=n?Math.round(W.ok/n*100):0;
+  $('#write-body').innerHTML=`<div class="card" style="text-align:center"><div class="sub">쓰기 연습 · ${rangeLabel()}</div>
+      ${trace?`<div class="score">${n}<span class="sub" style="font-size:22px">글자</span></div><div style="font-weight:600">따라 쓰기 완료 ✍️</div>`
+             :`<div class="score">${W.ok}<span class="sub" style="font-size:22px">/${n}</span></div><div style="font-weight:600">${pct>=90?'훌륭해요! 🎉':pct>=70?'잘했어요! 👍':'조금 더 연습해요 💪'}</div>`}</div>
+    ${W.wrong.length?`<h2>틀린 글자</h2><div class="card"><div class="wrongs">${W.wrong.map(it=>`<span class="chip"><span class="jp">${kanaChar(it.x,it.s)}</span><span class="sub">${it.x.ko}</span></span>`).join('')}</div></div>`:''}
+    <div class="row" style="margin-top:14px">${W.wrong.length?'<button class="btn grow bad" data-wa="retry">틀린 것만 다시</button>':''}<button class="btn grow" data-wa="again">한 번 더</button><button class="btn grow primary" data-wa="setup">범위·옵션</button></div>`;
+}
+$('#scr-write').addEventListener('click',e=>{
+  const seg=e.target.closest('[data-wseg] button');
+  if(seg){S.settings.write[seg.closest('[data-wseg]').dataset.wseg]=seg.dataset.v;save();renderWriteSetup();return}
+  if(e.target.closest('[data-wtrace]')){S.settings.write.trace=!S.settings.write.trace;save();renderWriteSetup();return}
+  const wr=e.target.closest('[data-wr]');
+  if(wr){
+    const g=wr.dataset.wr;
+    if(g==='pick'){K.pick=true;show('kana');toast('글자를 고른 뒤 아래 "쓰기 연습" 버튼을 누르세요');return}
+    W.range={type:'g',g}; renderWriteSetup(); return;
+  }
+  const b=e.target.closest('[data-wa]'); if(!b)return; const a=b.dataset.wa;
+  if(a==='start')startWrite();
+  else if(a==='undo'){W.strokes.pop();W.cur=null;drawPad()}
+  else if(a==='clear'){W.strokes=[];W.cur=null;drawPad()}
+  else if(a==='speak'){const it=W.queue[W.i];if(it)speak(kanaChar(it.x,it.s),true)}
+  else if(a==='reveal'){const keep=W.strokes;W.revealed=true;renderWrite();W.strokes=keep;drawPad();const it=W.queue[W.i];speak(kanaChar(it.x,it.s))}
+  else if(a==='skip'||a==='next')nextW(null);
+  else if(a==='good')nextW(true);
+  else if(a==='bad')nextW(false);
+  else if(a==='quit'){W.active=false;renderWriteSetup()}
+  else if(a==='retry')startWrite(null,W.wrong.map(it=>({x:it.x,s:it.s,dir:it.dir})));
+  else if(a==='again')startWrite();
+  else if(a==='setup'){W.active=false;renderWriteSetup()}
+});
+
+/* ════════════════ 단어장 ════════════════ */
+const V={cat:'전체',mode:'card',unknownOnly:false,shuffle:false,list:null,idx:0,flipped:false};
+function vocabFiltered(){return WORDS.filter(w=>(V.cat==='전체'||w.cat===V.cat)&&(!V.unknownOnly||!S.known[w.id]))}
+function rebuildVocab(){V.list=V.shuffle?shuffle(vocabFiltered()):vocabFiltered();V.idx=0;V.flipped=false}
+function renderVocab(){
+  if(!V.list)rebuildVocab();
+  $('#v-chips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===V.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $$('#v-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.mode));
+  $('#v-unk').classList.toggle('on',V.unknownOnly); $('#v-shf').classList.toggle('on',V.shuffle);
+  const body=$('#v-body');
+  if(!V.list.length){body.innerHTML='<div class="empty">표시할 단어가 없습니다 🎉<br><span class="sub">분류나 필터를 바꿔 보세요</span></div>';return}
+  if(V.mode==='list'){
+    body.innerHTML=`<div class="sub" style="margin-bottom:8px">${V.list.length}개 · 단어를 누르면 발음, 오른쪽 ○를 누르면 외움 표시</div><ul class="vl">`+
+      V.list.map(w=>`<li data-id="${esc(w.id)}"><div><div class="w jp">${esc(w.jp)}</div>${w.kana!==w.jp?`<div class="k jp">${esc(w.kana)}</div>`:''}</div><div class="m">${esc(w.ko)}</div><button class="chk ${S.known[w.id]?'on':''}" data-chk="${esc(w.id)}">✓</button></li>`).join('')+'</ul>';
+    return;
+  }
+  const w=V.list[V.idx], known=!!S.known[w.id];
+  const badge=`<span class="tag">${esc(w.cat)}</span>${known?'<span class="st">외움</span>':''}`;
+  body.innerHTML=`<div class="sub" style="text-align:center">${V.idx+1} / ${V.list.length}</div>
+    <div class="fc ${V.flipped?'flip':''}" id="fc"><div class="inner">
+      <div class="face front">${badge}<div class="big jp">${esc(w.jp)}</div><div class="hint">탭하여 뒤집기</div></div>
+      <div class="face back">${badge}<div class="big jp">${esc(w.jp)}</div>${w.kana!==w.jp?`<div class="kana jp">${esc(w.kana)}</div>`:''}<div class="mean">${esc(w.ko)}</div></div>
+    </div></div>
+    <div class="ctr"><button class="btn" data-v="prev">◀ 이전</button><button class="btn" data-v="speak">🔊 발음</button><button class="btn" data-v="next">다음 ▶</button></div>
+    <div class="ctr"><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button></div>`;
+}
+$('#scr-vocab').addEventListener('click',e=>{
+  const chip=e.target.closest('[data-c]'); if(chip){V.cat=chip.dataset.c;rebuildVocab();renderVocab();return}
+  const seg=e.target.closest('#v-seg button'); if(seg){V.mode=seg.dataset.m;renderVocab();return}
+  if(e.target.closest('#v-unk')){V.unknownOnly=!V.unknownOnly;rebuildVocab();renderVocab();return}
+  if(e.target.closest('#v-shf')){V.shuffle=!V.shuffle;rebuildVocab();renderVocab();toast(V.shuffle?'섞기 켬':'섞기 끔');return}
+  const chk=e.target.closest('[data-chk]'); if(chk){const id=chk.dataset.chk;if(S.known[id])delete S.known[id];else S.known[id]=true;save();chk.classList.toggle('on',!!S.known[id]);return}
+  const li=e.target.closest('.vl li'); if(li){const w=WORDS.find(x=>x.id===li.dataset.id);if(w)speak(readOf(w));return}
+  const fc=e.target.closest('#fc'); if(fc){V.flipped=!V.flipped;fc.classList.toggle('flip',V.flipped);if(V.flipped)speak(readOf(V.list[V.idx]));return}
+  const vb=e.target.closest('[data-v]'); if(vb)vocabAction(vb.dataset.v);
+});
+function vocabAction(a){
+  const w=V.list[V.idx]; if(!w)return;
+  const next=()=>{V.idx=(V.idx+1)%V.list.length;V.flipped=false;renderVocab()};
+  if(a==='speak')speak(readOf(w));
+  else if(a==='prev'){V.idx=(V.idx-1+V.list.length)%V.list.length;V.flipped=false;renderVocab()}
+  else if(a==='next')next();
+  else if(a==='known'){
+    S.known[w.id]=true;save();
+    if(V.unknownOnly){V.list.splice(V.idx,1);if(V.idx>=V.list.length)V.idx=0;V.flipped=false;renderVocab()}else next();
+  }
+  else if(a==='unknown'){delete S.known[w.id];save();next()}
+}
+
+/* ════════════════ 퀴즈 ════════════════ */
+const Q={active:false,mode:null,cat:'전체',items:[],i:0,correct:0,wrong:[],answered:false};
+const MODE_LABEL={hira:'히라가나',kata:'가타카나',vko:'단어→뜻',vjp:'뜻→단어',weak:'틀린 문제 복습'};
+function renderQuizMenu(){
+  Q.active=false;
+  const weak=Object.keys(S.wrong).filter(k=>S.wrong[k]>0).length;
+  $('#quiz-body').innerHTML=`<h2>퀴즈 선택 <span class="sub">(${S.settings.qn}문제 · 설정에서 변경)</span></h2>
+    <div class="modes">
+      <button class="btn" data-q="hira"><span class="jp" style="font-size:24px">あ</span>히라가나 읽기</button>
+      <button class="btn" data-q="kata"><span class="jp" style="font-size:24px">ア</span>가타카나 읽기</button>
+      <button class="btn" data-q="vko">단어 → 뜻<small>일본어 보고 뜻 고르기</small></button>
+      <button class="btn" data-q="vjp">뜻 → 단어<small>뜻 보고 일본어 고르기</small></button>
+    </div>
+    <h2>단어 퀴즈 범위</h2>
+    <div class="chips">${['전체',...CATS].map(c=>`<button class="chip ${c===Q.cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>
+    ${weak?`<button class="btn block bad" style="margin-top:8px" data-q="weak">⚠️ 틀린 문제 복습 (${weak}개)</button>`:''}`;
+}
+function makeQuestion(item,type,pool){
+  let choices,q,qs='',ans,sp,cls='jp';
+  if(type==='hira'||type==='kata'){
+    q=type==='hira'?item.h:item.k; sp=q; cls='jp kana';
+    const ds=pickDistinct(KANA_ALL,3,x=>x.ko,[item.ko]);
+    choices=shuffle([item,...ds]).map(x=>({t:x.ko,s:x.r,ok:x===item}));
+    ans=item.ko+' ('+item.r+')';
+  }else if(type==='vko'){
+    q=item.jp; qs=item.kana!==item.jp?item.kana:''; sp=readOf(item); if(item.jp.length>4)cls='jp small';
+    const ds=pickDistinct(pool,3,x=>x.ko,[item.ko]);
+    if(ds.length<3)ds.push(...pickDistinct(WORDS,3-ds.length,x=>x.ko,[item.ko,...ds.map(x=>x.ko)]));
+    choices=shuffle([item,...ds]).map(x=>({t:x.ko,s:'',ok:x===item}));
+    ans=item.ko;
+  }else{
+    q=item.ko; sp=readOf(item); cls='small';
+    const ds=pickDistinct(pool,3,x=>x.jp,[item.jp]);
+    if(ds.length<3)ds.push(...pickDistinct(WORDS,3-ds.length,x=>x.jp,[item.jp,...ds.map(x=>x.jp)]));
+    choices=shuffle([item,...ds]).map(x=>({t:x.jp,s:x.kana!==x.jp?x.kana:'',ok:x===item,jp:true}));
+    ans=item.jp+(item.kana!==item.jp?' ('+item.kana+')':'');
+  }
+  return {id:item.id,type,pool,src:item,q,qs,cls,choices,ans,speak:sp};
+}
+function startQuiz(mode){
+  const qn=S.settings.qn; let items=[];
+  if(mode==='hira'||mode==='kata'){
+    items=shuffle(KANA_ALL).slice(0,qn).map(x=>makeQuestion(x,mode,KANA_ALL));
+  }else if(mode==='vko'||mode==='vjp'){
+    const pool=Q.cat==='전체'?WORDS:WORDS.filter(w=>w.cat===Q.cat);
+    items=shuffle(pool).slice(0,qn).map(x=>makeQuestion(x,mode,pool));
+  }else if(mode==='weak'){
+    const objs=Object.keys(S.wrong).filter(k=>S.wrong[k]>0)
+      .map(id=>id.startsWith('k:')?KANA_ALL.find(x=>x.id===id):WORDS.find(x=>x.id===id)).filter(Boolean);
+    if(!objs.length){toast('틀린 문제가 없습니다');renderQuizMenu();return}
+    items=shuffle(objs).slice(0,qn).map(x=>x.id.startsWith('k:')?makeQuestion(x,'hira',KANA_ALL):makeQuestion(x,'vko',WORDS));
+  }
+  if(!items.length){toast('문제를 만들 수 없습니다');return}
+  Object.assign(Q,{active:true,mode,items,i:0,correct:0,wrong:[],answered:false});
+  renderQuestion();
+}
+function renderQuestion(){
+  const it=Q.items[Q.i], n=Q.items.length;
+  $('#quiz-body').innerHTML=`<div class="qhead"><span>${MODE_LABEL[Q.mode]}</span><span>${Q.i+1} / ${n} · 정답 ${Q.correct}</span></div>
+    <div class="bar"><i style="width:${Q.i/n*100}%"></i></div>
+    <div class="qbox"><div class="q ${it.cls}">${esc(it.q)}</div>${it.qs?`<div class="qs jp">${esc(it.qs)}</div>`:''}</div>
+    <div class="choices">${it.choices.map((c,i)=>`<button class="btn ${c.jp?'jp':''}" data-ch="${i}">${esc(c.t)}${c.s?`<small${c.jp?' class="jp"':''}>${esc(c.s)}</small>`:''}</button>`).join('')}</div>
+    <div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-qa="quit">그만두기</button><button class="btn primary grow" data-qa="next" id="q-next" style="visibility:hidden">다음 ▶</button></div>`;
+}
+function answer(i){
+  const it=Q.items[Q.i]; Q.answered=true; const ok=it.choices[i].ok;
+  $$('#scr-quiz [data-ch]').forEach((b,j)=>{const c=it.choices[j];if(c.ok)b.classList.add('right');else if(j===i)b.classList.add('wrong');else b.classList.add('dim')});
+  S.quiz.total++;
+  const fb=$('#fb');
+  if(ok){
+    Q.correct++;S.quiz.correct++;
+    if(S.wrong[it.id]){S.wrong[it.id]--;if(S.wrong[it.id]<=0)delete S.wrong[it.id]}
+    fb.className='fb ok';fb.textContent='정답! ⭕';
+  }else{
+    Q.wrong.push(it);S.wrong[it.id]=(S.wrong[it.id]||0)+1;
+    fb.className='fb bad';fb.textContent='정답: '+it.ans;
+  }
+  save();speak(it.speak);
+  const nb=$('#q-next');nb.style.visibility='visible';nb.textContent=Q.i+1<Q.items.length?'다음 ▶':'결과 보기';
+  if(ok)setTimeout(()=>{if(Q.active&&Q.answered&&Q.items[Q.i]===it)nextQ()},900);
+}
+function nextQ(){if(!Q.answered)return;Q.i++;Q.answered=false;if(Q.i>=Q.items.length)finishQuiz();else renderQuestion()}
+function finishQuiz(){
+  Q.active=false;const n=Q.items.length;
+  S.quiz.history.push({d:today(),m:MODE_LABEL[Q.mode],c:Q.correct,n});
+  if(S.quiz.history.length>50)S.quiz.history=S.quiz.history.slice(-50);
+  save();
+  const pct=Math.round(Q.correct/n*100);
+  $('#quiz-body').innerHTML=`<div class="card" style="text-align:center"><div class="sub">${MODE_LABEL[Q.mode]}</div>
+      <div class="score">${Q.correct}<span class="sub" style="font-size:22px">/${n}</span></div>
+      <div style="font-weight:600">${pct>=90?'훌륭해요! 🎉':pct>=70?'잘했어요! 👍':'복습이 필요해요 💪'}</div></div>
+    ${Q.wrong.length?`<h2>틀린 문제</h2><ul class="vl">${Q.wrong.map(w=>`<li><div class="w jp">${esc(w.q)}</div><div class="m">${esc(w.ans)}</div></li>`).join('')}</ul>`:''}
+    <div class="row" style="margin-top:14px">${Q.wrong.length?'<button class="btn grow bad" data-qa="retry">틀린 문제 다시</button>':''}<button class="btn grow primary" data-qa="menu">새 퀴즈</button></div>`;
+}
+function retryWrong(){
+  const items=shuffle(Q.wrong).map(w=>makeQuestion(w.src,w.type,w.pool));
+  Object.assign(Q,{active:true,items,i:0,correct:0,wrong:[],answered:false});
+  renderQuestion();
+}
+$('#scr-quiz').addEventListener('click',e=>{
+  const ch=e.target.closest('[data-ch]'); if(ch){if(Q.active&&!Q.answered)answer(+ch.dataset.ch);return}
+  const qa=e.target.closest('[data-qa]');
+  if(qa){const a=qa.dataset.qa;if(a==='next')nextQ();else if(a==='quit'){Q.active=false;renderQuizMenu()}else if(a==='retry')retryWrong();else if(a==='menu')renderQuizMenu();return}
+  const chip=e.target.closest('[data-c]'); if(chip){Q.cat=chip.dataset.c;renderQuizMenu()}
+});
+
+/* ════════════════ 설정 ════════════════ */
+function renderSettings(){
+  $('#set-body').innerHTML=`
+    <div class="card">
+      <div class="set"><div><div class="t">발음 듣기 (TTS)</div><div class="d">기기에 내장된 일본어 음성을 사용합니다</div></div><button class="sw ${S.settings.tts?'on':''}" data-s="tts"></button></div>
+      <div class="set"><div><div class="t">음성 테스트</div><div class="d">일본어 음성이 설치되어 있는지 확인</div></div><button class="btn sm" data-s="test">🔊 테스트</button></div>
+      <div class="set"><div><div class="t">퀴즈 문제 수</div></div><select id="set-qn">${[5,10,15,20].map(n=>`<option value="${n}" ${S.settings.qn===n?'selected':''}>${n}문제</option>`).join('')}</select></div>
+    </div>
+    <div class="card">
+      <div class="set"><div><div class="t">학습 데이터</div><div class="d">외운 단어 ${Object.keys(S.known).length}개 · 틀린 항목 ${Object.keys(S.wrong).length}개 · 누적 ${S.quiz.total}문제</div></div></div>
+      <div class="set"><div><div class="t">데이터 초기화</div><div class="d">학습 기록을 모두 삭제합니다</div></div><button class="btn sm bad" data-s="reset">초기화</button></div>
+    </div>
+    <div class="sub" style="text-align:center;margin-top:16px">단어 ${WORDS.length}개 · 문자 ${KANA_ALL.length}개<br>학습 기록은 이 기기의 브라우저에만 저장됩니다</div>`;
+  $('#set-qn').addEventListener('change',e=>{S.settings.qn=+e.target.value;save();toast(S.settings.qn+'문제로 설정')});
+}
+$('#scr-settings').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]'); if(!b)return; const s=b.dataset.s;
+  if(s==='tts'){S.settings.tts=!S.settings.tts;save();b.classList.toggle('on',S.settings.tts)}
+  else if(s==='test'){speak('こんにちは',true);if(!jaVoice)toast('일본어 음성이 없을 수 있습니다. 기기 TTS 설정을 확인하세요')}
+  else if(s==='reset'){if(confirm('학습 기록을 모두 삭제할까요?')){S=clone(DEF);save();V.list=null;renderSettings();toast('초기화했습니다')}}
+});
+
+/* ════════════════ 시작 ════════════════ */
+show('home');
+</script>
+</body>
+</html>
