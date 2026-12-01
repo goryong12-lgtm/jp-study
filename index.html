@@ -21,10 +21,12 @@
   :root:not([data-theme="light"]){ --bg:#111214; --card:#1c1d21; --text:#f0f0f0; --sub:#9b9ba3; --line:#2b2c31;
     --accent:#e4584a; --accent-soft:#3a201c; --ok:#4cc27a; --ok-soft:#173022; --bad:#e4584a; --bad-soft:#3a1d19; --shadow:none; }
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
-  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:manipulation}
+  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,textarea,select{user-select:text;-webkit-user-select:text}
 body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);min-height:100vh}
 body.selbar-on{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px)}
 .jp{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif}
@@ -611,6 +613,11 @@ function addLog(e){S.log.push(Object.assign({t:nowStr()},e));if(S.log.length>300
 
 /* ════════════════ 유틸 ════════════════ */
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+/* 더블탭·길게 누르기 때문에 글자가 선택되거나 끌리는 것 방지 (입력칸 제외, 손글씨 칸은 영향 없음) */
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('canvas,.kcell,.btn,.chip,.nav'))e.preventDefault()});
+document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
