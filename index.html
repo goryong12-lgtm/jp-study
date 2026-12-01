@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,10 +21,10 @@
   :root:not([data-theme="light"]){ --bg:#111214; --card:#1c1d21; --text:#f0f0f0; --sub:#9b9ba3; --line:#2b2c31;
     --accent:#e4584a; --accent-soft:#3a201c; --ok:#4cc27a; --ok-soft:#173022; --bad:#e4584a; --bad-soft:#3a1d19; --shadow:none; }
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
-  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:manipulation;
+  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 input,textarea,select{user-select:text;-webkit-user-select:text}
 body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);min-height:100vh}
@@ -1588,6 +1588,11 @@ document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('canvas,.kcell,.btn,.chip,.nav'))e.preventDefault()});
 document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
+/* 확대(핀치 줌) 완전 차단: iOS 제스처 이벤트 + 두 손가락 터치 + 트랙패드 ctrl+휠 */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
@@ -1601,13 +1606,32 @@ let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
 
 /* 발음 (기기 내장 TTS, 오프라인 동작) */
-let jaVoice=null;
-function pickVoice(){try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let jaVoice=null, lastUtter=null, voiceWarned=false;
+function pickVoice(){
+  try{const vs=speechSynthesis.getVoices()||[];
+    jaVoice=vs.find(v=>/^ja/i.test(v.lang))||vs.find(v=>/ja[-_]?jp|japan|日本/i.test(v.lang+' '+v.name))||null;
+    return vs;}catch(e){return []}
+}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
 function speak(t,force){
   if(!S.settings.tts&&!force)return;
   if(!('speechSynthesis' in window)){toast('이 브라우저는 음성을 지원하지 않습니다');return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.85;if(jaVoice)u.voice=jaVoice;speechSynthesis.speak(u)}catch(e){}
+  try{
+    const vs=pickVoice();
+    const u=new SpeechSynthesisUtterance(String(t));
+    u.lang='ja-JP';u.rate=0.9;u.pitch=1;u.volume=1;if(jaVoice)u.voice=jaVoice;
+    u.onerror=e=>{if(e.error&&e.error!=='interrupted'&&e.error!=='canceled')toast('음성 오류: '+e.error)};
+    lastUtter=u; /* iOS에서 재생 중 객체가 사라지는 문제 방지 */
+    const go=()=>{try{speechSynthesis.resume()}catch(_){}speechSynthesis.speak(u)};
+    /* Chrome: cancel 직후 speak하면 무시되는 경우가 있어 잠깐 뒤에 재생 */
+    if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,80)}else go();
+    if(force&&!jaVoice&&!voiceWarned){voiceWarned=true;toast(vs.length?'일본어 음성이 없을 수 있습니다 · 설정 → 음성 확인':'기기 음성 목록을 불러오는 중입니다 · 다시 눌러 보세요')}
+  }catch(e){toast('음성 재생에 실패했습니다')}
+}
+function voiceInfo(){
+  if(!('speechSynthesis' in window))return '이 브라우저는 음성 합성을 지원하지 않음';
+  const vs=pickVoice();
+  return jaVoice?`일본어 음성 있음: ${jaVoice.name}`:(vs.length?`일본어 음성 없음 (기기 음성 ${vs.length}개 중 일본어 0개)`:'음성 목록이 아직 비어 있음 (잠시 후 다시 확인)');
 }
 
 /* ════════════════ 화면 전환 + 뒤로가기(브라우저 히스토리 연동) ════════════════ */
@@ -2145,7 +2169,8 @@ function renderSettings(){
       <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 크기</div><div class="d">자동은 화면 폭이 넓으면(패드) 글자와 칸을 크게 보여줍니다 · 현재: ${isPad()?'패드':'휴대폰'} 배치</div></div>
         <div class="seg" id="set-layout">${[['auto','자동'],['phone','휴대폰'],['pad','패드']].map(([v,l])=>`<button data-l="${v}" class="${(S.settings.layout||'auto')===v?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="set"><div><div class="t">발음 듣기 (TTS)</div><div class="d">기기에 내장된 일본어 음성을 사용합니다</div></div><button class="sw ${S.settings.tts?'on':''}" data-s="tts"></button></div>
-      <div class="set"><div><div class="t">음성 테스트</div><div class="d">일본어 음성이 설치되어 있는지 확인</div></div><button class="btn sm" data-s="test">🔊 테스트</button></div>
+      <div class="set"><div><div class="t">음성 확인</div><div class="d" id="voice-info">${esc(voiceInfo())}</div></div><button class="btn sm" data-s="test">🔊 테스트</button></div>
+      <div class="set" style="display:block"><div class="d">소리가 안 나면: ① 기기 볼륨·무음 스위치 확인 ② 일본어 음성 설치 — Android: 설정 → 일반/시스템 → 텍스트 음성 변환 → Google 음성 서비스 → 언어 설치에서 日本語 · iPad/iPhone: 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 일본어 다운로드 ③ 설치 후 앱을 완전히 닫았다가 다시 열기</div></div>
       <div class="set"><div><div class="t">퀴즈 문제 수</div></div><select id="set-qn">${[5,10,15,20].map(n=>`<option value="${n}" ${S.settings.qn===n?'selected':''}>${n}문제</option>`).join('')}</select></div>
     </div>
     <div class="card">
@@ -2160,7 +2185,7 @@ $('#scr-settings').addEventListener('click',e=>{
   const lb=e.target.closest('#set-layout button'); if(lb){S.settings.layout=lb.dataset.l;save();applyLayout();renderSettings();return}
   const b=e.target.closest('[data-s]'); if(!b)return; const s=b.dataset.s;
   if(s==='tts'){S.settings.tts=!S.settings.tts;save();b.classList.toggle('on',S.settings.tts)}
-  else if(s==='test'){speak('こんにちは',true);if(!jaVoice)toast('일본어 음성이 없을 수 있습니다. 기기 TTS 설정을 확인하세요')}
+  else if(s==='test'){voiceWarned=true;speak('こんにちは、日本語の音声テストです',true);const vi=$('#voice-info');if(vi)vi.textContent=voiceInfo();toast(jaVoice?'재생 중: '+jaVoice.name:'일본어 음성이 없습니다. 아래 안내대로 설치해 주세요')}
   else if(s==='reset'){if(confirm('학습 기록을 모두 삭제할까요?')){const th=S.settings.theme,ly=S.settings.layout;S=clone(DEF);S.settings.theme=th;S.settings.layout=ly;save();V.list=null;renderSettings();toast('초기화했습니다')}}
 });
 
