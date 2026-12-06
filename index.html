@@ -146,6 +146,10 @@ h2:first-child{margin-top:0}
 [data-layout="pad"] .epop{max-width:800px}
 .reps{display:flex;flex-wrap:wrap;gap:6px}
 .reps .chip{min-width:40px;justify-content:center;padding:6px 0;min-height:34px}
+.wopts{display:flex;gap:8px;justify-content:flex-end;margin:-6px 0 10px}
+.wopts .chip{font-size:13px;min-height:34px;padding:5px 12px}
+body.lock{overscroll-behavior:none}
+[data-layout="pad"] .wopts .chip{font-size:15px;min-height:40px}
 .wtools{display:flex;gap:8px;margin-bottom:8px}
 .wtools .btn{flex:1;min-height:44px;font-size:14px;padding:8px 6px}
 .wrongs{display:flex;flex-wrap:wrap;gap:8px}
@@ -1547,7 +1551,7 @@ const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans
 
 /* ════════════════ 저장소 (localStorage) ════════════════ */
 const KEY='jp-study-v1';
-const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3,eraser:'m'}}};
+const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3,eraser:'m',penOnly:false,lockScroll:false}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 function load(){
@@ -1660,7 +1664,7 @@ function show(name,opt={}){
     const same=h&&h.scr===st.scr&&(h.sub||null)===(st.sub||null)&&!h.sheet;
     try{if(opt.replace||same)history.replaceState(st,'');else history.pushState(st,'')}catch(e){}
   }
-  updateSelbar(); updateBack();
+  updateSelbar(); updateBack(); try{applyLock()}catch(e){}
 }
 /* 퀴즈·쓰기 진행 상태를 히스토리에 한 단계 추가 → 뒤로가기로 메뉴/설정으로 복귀 */
 function pushRun(scr){const h=hstate();try{if(!(h&&h.scr===scr&&h.sub==='run'))history.pushState({scr,sub:'run'},'')}catch(e){} updateBack()}
@@ -1837,6 +1841,8 @@ function renderWriteSetup(){
     <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}
       <div class="sub" style="margin-top:6px">${w.dir==='ko2jp'?'한글 발음(아)을 보고 가나(あ)를 씁니다':w.dir==='jp2ko'?'가나(あ)를 보고 한글 발음(아)을 씁니다':'두 방향이 무작위로 섞여 나옵니다'}</div></div>
     <div class="set" style="border:0;padding:4px 0 0"><div><div class="t">보고 따라 쓰기</div><div class="d">정답 글자를 처음부터 연하게 보여줍니다 (채점 없음)</div></div><button class="sw ${w.trace?'on':''}" data-wtrace></button></div>
+    <div class="set"><div><div class="t">펜으로만 쓰기</div><div class="d">Apple Pencil·S펜만 인식하고 손가락 터치는 무시합니다 (손바닥이 닿아도 선이 생기지 않음)</div></div><button class="sw ${w.penOnly?'on':''}" data-wpen></button></div>
+    <div class="set" style="border:0;padding-bottom:0"><div><div class="t">쓰는 동안 스크롤 고정</div><div class="d">연습 중에는 손이 닿아도 화면이 움직이지 않습니다. 화면을 넘기려면 잠시 끄세요</div></div><button class="sw ${w.lockScroll?'on':''}" data-wlock></button></div>
   </div>
   <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${note?`${total}글자 × ${w.reps}번`:`${total}문제`})</button>
   <div class="sub" style="text-align:center;margin-top:10px">손가락이나 펜으로 칸에 직접 씁니다 · 정답 보기 후 맞았는지 스스로 표시하면 틀린 글자가 복습 목록에 남습니다</div>`;
@@ -1864,6 +1870,7 @@ function renderWrite(){
   const ansHtml=shown?`정답: ${esc(answer)}${!ko2jp?` <span class="sub">(${it.x.r})</span>`:''}${dup.length?` <span class="sub">같은 발음: ${dup.map(y=>kanaChar(y,it.s)).join(', ')}</span>`:''}`:'';
   $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${reps>1?` · 노트 ${reps}번`:''}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
     <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
+    <div class="wopts"><button class="chip ${w.penOnly?'on':''}" data-wpen title="손가락 터치 무시">✍️ 펜으로만</button><button class="chip ${w.lockScroll?'on':''}" data-wlock title="쓰는 동안 화면 고정">${w.lockScroll?'🔒':'🔓'} 스크롤 고정</button></div>
     <div class="wcard"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div></div>
     <div class="note c${cols}">${showRef?'<div class="ncell ref"><canvas class="refc"></canvas><span class="ni">정답</span></div>':''}${Array.from({length:reps},(_,i)=>`<div class="ncell"><canvas data-ci="${i}"></canvas>${reps>1?`<span class="ni">${i+1}</span>`:''}</div>`).join('')}</div>
     <div class="wtools"><button class="btn" data-wa="undo" title="되돌리기">↶ 취소</button><button class="btn ${W.tool==='eraser'?'primary':''}" data-wa="eraser" id="w-eraser">🧽 지우개</button><button class="btn" data-wa="speak">🔊</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
@@ -1876,12 +1883,14 @@ function renderWrite(){
       :'<div class="wtools"><button class="btn" data-wa="skip">건너뛰기 ▶</button></div>'}
     <div class="row" style="margin-top:4px"><button class="btn sm" data-wa="quit">그만두기</button><span class="sub grow" style="text-align:right">${w.trace?'':`맞음 ${W.ok} · 틀림 ${W.wrong.length}`}</span></div>`;
   setupPads(w.trace?answer:null,ko2jp,showRef?answer:null);
+  applyLock();
 }
 /* 손글씨 캔버스 (카드: 칸 1개 · 노트: 칸 여러 개) */
 function makeCell(c){
   const cell={canvas:c,ctx:c.getContext('2d'),strokes:[],undo:[],cur:null,down:false,epos:null,elast:null};
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   c.onpointerdown=e=>{
+    if(WS().penOnly&&e.pointerType!=='pen')return; /* 펜으로만 쓰기: 손가락·마우스 무시 */
     e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
     const p=pt(e); cell.undo.push(cell.strokes.slice()); if(cell.undo.length>40)cell.undo.shift(); W.last=cell; cell.down=true;
     if(W.tool==='eraser'){cell.epos=p;cell.elast=p;eraseAt(cell,p,erad())}
@@ -1889,7 +1898,7 @@ function makeCell(c){
     drawCell(cell);
   };
   c.onpointermove=e=>{
-    if(!cell.down)return; e.preventDefault(); const p=pt(e);
+    if(!cell.down)return; if(WS().penOnly&&e.pointerType!=='pen')return; e.preventDefault(); const p=pt(e);
     if(W.tool==='eraser'){erasePath(cell,cell.elast,p,erad());cell.elast=p;cell.epos=p}
     else if(cell.cur)addPoint(cell.cur,p);
     drawCell(cell);
@@ -1944,6 +1953,16 @@ function drawCell(cell){
   }
 }
 window.addEventListener('resize',()=>{if(cur==='write')resizePads()});
+/* 쓰는 동안 스크롤 고정: 연습 화면에서 손가락 스크롤을 막음 (펜 입력은 영향 없음) */
+const scrollLocked=()=>cur==='write'&&W.active&&!!WS().lockScroll;
+document.addEventListener('touchmove',e=>{if(scrollLocked()&&e.touches&&e.touches.length===1)e.preventDefault()},{passive:false});
+function applyLock(){document.body.classList.toggle('lock',scrollLocked())}
+function setWriteOpt(key,val){S.settings.write[key]=val;save();applyLock();
+  const pen=$('#write-body [data-wpen]'),lock=$('#write-body [data-wlock]');
+  if(pen)pen.classList.toggle('on',!!S.settings.write.penOnly);
+  if(lock){lock.classList.toggle('on',!!S.settings.write.lockScroll);lock.textContent=(S.settings.write.lockScroll?'🔒':'🔓')+' 스크롤 고정'}
+  toast(key==='penOnly'?(val?'펜으로만 씁니다 (손가락 터치 무시)':'손가락으로도 쓸 수 있습니다'):(val?'화면을 고정했습니다 · 넘기려면 끄세요':'스크롤 고정을 껐습니다'));
+}
 function nextW(ok){
   const it=W.queue[W.i];
   if(ok===true){W.ok++;if(S.wrong[it.x.id]){S.wrong[it.x.id]--;if(S.wrong[it.x.id]<=0)delete S.wrong[it.x.id]}save()}
@@ -1962,12 +1981,14 @@ function finishWrite(){
     ${W.wrong.length?`<h2>틀린 글자</h2><div class="card"><div class="wrongs">${W.wrong.map(it=>`<span class="chip"><span class="jp">${kanaChar(it.x,it.s)}</span><span class="sub">${it.x.ko}</span></span>`).join('')}</div></div>`:''}
     <div class="row" style="margin-top:14px">${W.wrong.length?'<button class="btn grow bad" data-wa="retry">틀린 것만 다시</button>':''}<button class="btn grow" data-wa="again">한 번 더</button><button class="btn grow primary" data-wa="setup">범위·옵션</button></div>
     <div class="sub" style="text-align:center;margin-top:10px">기록은 홈 → 학습 기록에서 볼 수 있습니다</div>`;
-  updateBack();
+  updateBack(); applyLock();
 }
 $('#scr-write').addEventListener('click',e=>{
   const seg=e.target.closest('[data-wseg] button');
   if(seg){S.settings.write[seg.closest('[data-wseg]').dataset.wseg]=seg.dataset.v;save();renderWriteSetup();return}
   if(e.target.closest('[data-wtrace]')){S.settings.write.trace=!S.settings.write.trace;save();renderWriteSetup();return}
+  if(e.target.closest('[data-wpen]')){setWriteOpt('penOnly',!S.settings.write.penOnly);if(!W.active)renderWriteSetup();return}
+  if(e.target.closest('[data-wlock]')){setWriteOpt('lockScroll',!S.settings.write.lockScroll);if(!W.active)renderWriteSetup();return}
   const rep=e.target.closest('[data-wrep]'); if(rep){S.settings.write.reps=+rep.dataset.wrep;save();renderWriteSetup();return}
   const es=e.target.closest('[data-es]'); if(es){S.settings.write.eraser=es.dataset.es;save();$$('#esize button').forEach(x=>x.classList.toggle('on',x===es));return}
   const wr=e.target.closest('[data-wr]');
