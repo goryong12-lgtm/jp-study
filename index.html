@@ -12,7 +12,7 @@
 :root{
   --bg:#f5f3ee; --card:#ffffff; --text:#1d1d1f; --sub:#6e6e73; --line:#e4e1db;
   --accent:#c0392b; --accent-soft:#fdeeea; --ok:#2e8b57; --ok-soft:#e5f4ea; --bad:#c0392b; --bad-soft:#fbe9e7;
-  --nav-h:62px; --radius:16px; --shadow:0 2px 10px rgba(0,0,0,.06);
+  --nav-h:0px; --radius:16px; --shadow:0 2px 10px rgba(0,0,0,.06);
 }
 /* 화면 색상: 설정에서 시스템 / 화이트 / 블랙 선택 (data-theme 속성) */
 :root[data-theme="dark"]{ --bg:#111214; --card:#1c1d21; --text:#f0f0f0; --sub:#9b9ba3; --line:#2b2c31;
@@ -27,8 +27,8 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 input,textarea,select{user-select:text;-webkit-user-select:text}
-body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);min-height:100vh}
-body.selbar-on{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px)}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 28px);min-height:100vh}
+body.selbar-on{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
 .jp{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
@@ -36,9 +36,28 @@ header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;min-height:52px}
 header .left{display:flex;align-items:center;gap:2px;min-width:0}
 header h1{font-size:18px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .right{font-size:13px;color:var(--sub);flex:0 0 auto}
+header .right{font-size:13px;color:var(--sub);flex:0 0 auto;display:flex;align-items:center;gap:10px}
 .hback{display:none;font-size:30px;line-height:1;padding:0 12px 3px 0;color:var(--accent);font-weight:400;margin-left:-4px}
 .hback.on{display:inline-block}
+/* 우측 상단 메뉴 버튼 + 아래로 펼쳐지는 메뉴 */
+.menu-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.menu-btn svg{width:22px;height:22px;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;fill:none}
+.menu-btn.on{background:var(--accent);border-color:var(--accent)}
+.menu-btn.on svg{stroke:#fff}
+.menu-bd{position:fixed;inset:0;z-index:38;display:none;background:rgba(0,0,0,.18)}
+.menu-bd.on{display:block}
+.menu{position:fixed;top:calc(60px + env(safe-area-inset-top));right:12px;z-index:39;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);min-width:180px;padding:6px;transform-origin:top right;transform:scaleY(0);opacity:0;transition:transform .22s ease,opacity .15s;pointer-events:none}
+.menu.on{transform:scaleY(1);opacity:1;pointer-events:auto}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:12px;font-size:16px;font-weight:600;color:var(--text);text-align:left}
+.menu button .ic{font-size:22px;width:28px;text-align:center;line-height:1}
+.menu button.on{background:var(--accent-soft);color:var(--accent)}
+.menu button:active{opacity:.75}
+[data-layout="pad"] .menu-btn{width:46px;height:46px}
+[data-layout="pad"] .menu-btn svg{width:26px;height:26px}
+[data-layout="pad"] .menu{top:calc(70px + env(safe-area-inset-top));right:20px;min-width:220px}
+[data-layout="pad"] .menu button{font-size:18px;padding:13px 16px}
+[data-layout="pad"] .menu button .ic{font-size:26px;width:32px}
 main{padding:14px 16px 0;max-width:640px;margin:0 auto}
 .screen{display:none}.screen.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
@@ -66,12 +85,6 @@ h2:first-child{margin-top:0}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
 .chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:4px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-/* 하단 내비 */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
-  display:flex;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
-.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);font-weight:600}
-.nav button .ic{font-size:22px;line-height:1}
-.nav button.on{color:var(--accent)}
 /* 홈 */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tiles.c4{grid-template-columns:repeat(4,1fr)}
@@ -119,8 +132,8 @@ h2:first-child{margin-top:0}
 .kcell.empty{visibility:hidden}
 .kcell.sel{background:var(--accent-soft);border-color:var(--accent)}
 .kcell.sel::after{content:"✓";position:absolute;top:2px;right:6px;font-size:11px;color:var(--accent);font-weight:800}
-.selbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:29;background:var(--card);border-top:1px solid var(--line);
-  padding:8px 16px;display:none;gap:8px;align-items:center;max-width:640px;margin:0 auto}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:29;background:var(--card);border-top:1px solid var(--line);
+  padding:8px 16px calc(8px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center;max-width:640px;margin:0 auto}
 .selbar.on{display:flex}
 .selbar span{flex:1;font-size:13px;font-weight:600}
 /* 쓰기 연습 */
@@ -275,12 +288,11 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 .sheet .alt{font-size:15px;color:var(--sub);margin-top:4px}
 .sheet .acts{display:flex;gap:8px;margin-top:18px}
 .sheet .acts .btn{flex:1;padding:10px 8px}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);
   padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:50;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 /* ───── 패드(태블릿) 레이아웃: 설정 '자동'이면 화면 폭 700px 이상에서 자동 적용, '패드'면 항상 ───── */
-:root[data-layout="pad"]{--nav-h:74px}
 [data-layout="pad"] body{font-size:18px}
 [data-layout="pad"] main{max-width:960px;padding:20px 24px 0}
 [data-layout="pad"] header{padding-left:24px;padding-right:24px;min-height:60px}
@@ -294,8 +306,6 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 [data-layout="pad"] .btn.link{font-size:15px}
 [data-layout="pad"] .seg button{min-height:46px;font-size:16px}
 [data-layout="pad"] .chip{font-size:16px;min-height:42px;padding:8px 18px}
-[data-layout="pad"] .nav button{font-size:13px;gap:4px}
-[data-layout="pad"] .nav button .ic{font-size:28px}
 [data-layout="pad"] .tile .v{font-size:30px}
 [data-layout="pad"] .tile .l{font-size:14px}
 [data-layout="pad"] .quick{grid-template-columns:repeat(3,1fr);gap:12px}
@@ -365,7 +375,18 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 </style>
 </head>
 <body>
-<header><div class="left"><button class="hback" id="back" aria-label="뒤로">‹</button><h1 id="title">일본어 공부</h1></div><div class="right" id="hdr-right"></div></header>
+<header><div class="left"><button class="hback" id="back" aria-label="뒤로">‹</button><h1 id="title">일본어 공부</h1></div>
+  <div class="right"><span id="hdr-right"></span><button class="menu-btn" id="menu-btn" aria-label="메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
+<div class="menu-bd" id="menu-bd"></div>
+<div class="menu" id="menu">
+  <button data-scr="home" class="on"><span class="ic">🏠</span>홈</button>
+  <button data-scr="kana"><span class="ic jp">あ</span>문자</button>
+  <button data-scr="write"><span class="ic">✍️</span>쓰기 연습</button>
+  <button data-scr="vocab"><span class="ic">📖</span>단어 · 회화</button>
+  <button data-scr="quiz"><span class="ic">❓</span>퀴즈</button>
+  <button data-scr="log"><span class="ic">📋</span>학습 기록</button>
+  <button data-scr="settings"><span class="ic">⚙️</span>설정</button>
+</div>
 <main>
 
 <!-- ───────── 홈 ───────── -->
@@ -419,14 +440,6 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 
 </main>
 
-<nav class="nav">
-  <button data-scr="home" class="on"><span class="ic">🏠</span>홈</button>
-  <button data-scr="kana"><span class="ic jp">あ</span>문자</button>
-  <button data-scr="write"><span class="ic">✍️</span>쓰기</button>
-  <button data-scr="vocab"><span class="ic">📖</span>단어</button>
-  <button data-scr="quiz"><span class="ic">❓</span>퀴즈</button>
-  <button data-scr="settings"><span class="ic">⚙️</span>설정</button>
-</nav>
 <div class="selbar" id="selbar"><span id="sel-n"></span><button class="btn sm" data-sel="all">전체</button><button class="btn sm" data-sel="none">해제</button><button class="btn sm primary" data-sel="go">쓰기 연습 ▶</button></div>
 <div class="backdrop" id="backdrop"></div>
 <div class="sheet" id="sheet"></div>
@@ -1649,7 +1662,8 @@ function show(name,opt={}){
   if(!TITLES[name])name='home';
   cur=name;
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));
-  $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.scr===name));
+  $$('#menu [data-scr]').forEach(b=>b.classList.toggle('on',b.dataset.scr===name));
+  menuOpen(false);
   $('#title').textContent=TITLES[name];
   window.scrollTo(0,0);
   if(name==='home')renderHome();
@@ -1679,7 +1693,11 @@ window.addEventListener('popstate',e=>{
   if(name==='write'&&st.sub!=='run')W.active=false;
   show(name,{pop:true});
 });
-$$('.nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.scr)));
+/* 우측 상단 메뉴 */
+function menuOpen(o){$('#menu').classList.toggle('on',o);$('#menu-bd').classList.toggle('on',o);$('#menu-btn').classList.toggle('on',o)}
+$('#menu-btn').addEventListener('click',()=>menuOpen(!$('#menu').classList.contains('on')));
+$('#menu-bd').addEventListener('click',()=>menuOpen(false));
+$$('#menu [data-scr]').forEach(b=>b.addEventListener('click',()=>{menuOpen(false);show(b.dataset.scr)}));
 document.addEventListener('click',e=>{
   const n=e.target.closest('[data-nav]'); if(n){show(n.dataset.nav);return}
   if(e.target.closest('[data-talk]')){V.mode='talk';show('vocab');return}
