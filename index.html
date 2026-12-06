@@ -1551,7 +1551,7 @@ const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans
 
 /* ════════════════ 저장소 (localStorage) ════════════════ */
 const KEY='jp-study-v1';
-const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3,eraser:'m',penOnly:false,lockScroll:false}}};
+const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3,eraser:'m',penOnly:false,lockScroll:false,order:'seq'}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 function load(){
@@ -1834,6 +1834,7 @@ function renderWriteSetup(){
       <div class="chips wrap" style="padding-bottom:0">${[['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음'],['all','전체']]
         .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
         <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">표에서 직접 고르기…</button></div></div>
+    <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서 (あ い う え お)'],['shuffle','섞어서']])}</div>
     <div class="opt"><div class="lbl">쓰기 방식</div>${seg('mode',[['card','카드 (글자당 1번)'],['note','노트 (여러 번)']])}
       ${note?`<div class="lbl" style="margin-top:10px">한 글자당 쓰는 횟수 · <b style="color:var(--text)">${w.reps}번</b></div>
       <div class="reps">${[1,2,3,4,5,6,7,8,9,10].map(r=>`<button class="chip ${w.reps===r?'on':''}" data-wrep="${r}">${r}</button>`).join('')}</div>`:''}</div>
@@ -1854,7 +1855,7 @@ function startWrite(items,queue){
     q=[]; (items||rangeItems()).forEach(x=>scripts.forEach(s=>q.push({x,s,dir:w.dir==='mix'?(Math.random()<.5?'ko2jp':'jp2ko'):w.dir})));
   }
   if(!q.length){toast('연습할 글자가 없습니다');return}
-  Object.assign(W,{active:true,queue:shuffle(q),i:0,revealed:false,ok:0,wrong:[],retry:!!queue});
+  Object.assign(W,{active:true,queue:w.order==='shuffle'?shuffle(q):q.slice(),i:0,revealed:false,ok:0,wrong:[],retry:!!queue});
   pushRun('write');
   renderWrite();
 }
@@ -1972,7 +1973,7 @@ function nextW(ok){
 }
 function finishWrite(){
   W.active=false; const n=W.queue.length, w=WS(), trace=w.trace;
-  addLog({k:'write',m:trace?'따라 쓰기':'쓰기 연습',x:`${rangeLabel()} · ${DIR_LABEL[w.dir]} · ${SCRIPT_LABEL[w.script]}${w.mode==='note'?` · 노트 ${w.reps}번`:''}${W.retry?' · 틀린 것 다시':''}`,
+  addLog({k:'write',m:trace?'따라 쓰기':'쓰기 연습',x:`${rangeLabel()} · ${DIR_LABEL[w.dir]} · ${SCRIPT_LABEL[w.script]}${w.mode==='note'?` · 노트 ${w.reps}번`:''}${w.order==='shuffle'?' · 섞음':''}${W.retry?' · 틀린 것 다시':''}`,
     c:trace?null:W.ok,n,w:W.wrong.map(it=>kanaChar(it.x,it.s)+' '+it.x.ko),p:W.queue.map(it=>kanaChar(it.x,it.s))});
   const pct=n?Math.round(W.ok/n*100):0;
   $('#write-body').innerHTML=`<div class="card" style="text-align:center"><div class="sub">쓰기 연습 · ${rangeLabel()}</div>
