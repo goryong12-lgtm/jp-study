@@ -6,29 +6,27 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#fffdf6">
+<meta name="theme-color" content="#ffffff">
 <title>일본어 공부</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ───── 테마: 연습장 노트 (컨셉 5) — 줄 공책 바탕 · 손글씨 · 노란 메모지 · 모눈 쓰기 칸 ───── */
+/* ───── 테마: 클린 블루 (컨셉 1) — 연회색 단색 바탕 · Pretendard · 파랑 포인트 ───── */
 :root{
-  --bg:#fdfbf3; --card:#fffdf6; --text:#2b2b2b; --sub:#8a8477; --line:#cfd8e6;
-  --accent:#b8860b; --accent-soft:#fff3c2; --ok:#3d7a3f; --ok-soft:#e8f2e4; --bad:#c0392b; --bad-soft:#fbe9e7;
-  --ink:#2b2b2b; --sticky:#fff3c2; --sticky-line:#e7d08a; --mark:#e4a400; --rule:#dfe6f1; --grid:#e9eef6;
-  --nav-h:0px; --radius:6px; --shadow:1px 2px 0 rgba(0,0,0,.12);
-  --font-hand:"Nanum Pen Script","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
-  --font-jp:"Zen Maru Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+  --bg:#f6f7f9; --card:#ffffff; --text:#1f2937; --sub:#6b7280; --line:#e2e5ea;
+  --accent:#2f6fed; --accent-soft:#e9f0ff; --ok:#1e9e6a; --ok-soft:#e3f5ec; --bad:#d9534f; --bad-soft:#fdecea;
+  --nav-h:0px; --radius:14px; --shadow:0 1px 3px rgba(0,0,0,.06);
+  --font-ko:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  --font-jp:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif;
 }
-/* 화면 색상: 설정에서 시스템 / 화이트 / 블랙 선택 (data-theme 속성) — 블랙은 어두운 노트 */
-:root[data-theme="dark"]{ --bg:#1c1d20; --card:#26272b; --text:#f0ede4; --sub:#a39d8f; --line:#3a3f4a;
-  --accent:#e4b94a; --accent-soft:#4a3d14; --ok:#7cc47f; --ok-soft:#1f3320; --bad:#e4584a; --bad-soft:#3a1d19;
-  --ink:#f0ede4; --sticky:#4a3d14; --sticky-line:#6b5a1f; --mark:#e4b94a; --rule:#2a2c33; --grid:#30333b; --shadow:none; }
+/* 화면 색상: 설정에서 시스템 / 화이트 / 블랙 선택 (data-theme 속성) — 블랙은 진회색 */
+:root[data-theme="dark"]{ --bg:#121418; --card:#1c1f26; --text:#e8eaed; --sub:#9aa3ad; --line:#2c313a;
+  --accent:#5b8def; --accent-soft:#1f2a40; --ok:#4cc28a; --ok-soft:#163626; --bad:#e4584a; --bad-soft:#3a1d19; --shadow:none; }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){ --bg:#1c1d20; --card:#26272b; --text:#f0ede4; --sub:#a39d8f; --line:#3a3f4a;
-    --accent:#e4b94a; --accent-soft:#4a3d14; --ok:#7cc47f; --ok-soft:#1f3320; --bad:#e4584a; --bad-soft:#3a1d19;
-    --ink:#f0ede4; --sticky:#4a3d14; --sticky-line:#6b5a1f; --mark:#e4b94a; --rule:#2a2c33; --grid:#30333b; --shadow:none; }
+  :root:not([data-theme="light"]){ --bg:#121418; --card:#1c1f26; --text:#e8eaed; --sub:#9aa3ad; --line:#2c313a;
+    --accent:#5b8def; --accent-soft:#1f2a40; --ok:#4cc28a; --ok-soft:#163626; --bad:#e4584a; --bad-soft:#3a1d19; --shadow:none; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
@@ -381,111 +379,11 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 [data-layout="pad"] .day .dh{font-size:16px}
 [data-layout="pad"] .wrongs .chip{font-size:20px}
 [data-layout="pad"] .toast{font-size:16px}
-/* ═══════════ 연습장 노트 스킨 (모양만 바꾸는 덮어쓰기) ═══════════ */
-body{font-family:var(--font-hand);font-size:19px;background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 24px;background-position:0 14px;background-attachment:fixed}
+/* ═══════════ 클린 블루 스킨: 글꼴만 지정 (배경 단색, 장식 없음) ═══════════ */
+body{font-family:var(--font-ko);letter-spacing:-.1px}
 .jp{font-family:var(--font-jp)}
-header{border-bottom:2px solid var(--ink)}
-header h1{font-size:28px;font-weight:400;line-height:1.05;border-bottom:3px solid var(--mark);padding-bottom:1px}
-header .right{font-size:16px}
-.hback{color:var(--text)}
-.menu-btn{border:2px dashed var(--sub);border-radius:8px;background:transparent}
-.menu-btn.on{background:var(--sticky);border-style:solid;border-color:var(--ink)}
-.menu-btn.on svg{stroke:var(--text)}
-.menu{border:2px solid var(--ink);border-radius:4px;box-shadow:3px 4px 0 rgba(0,0,0,.15)}
-.menu button{font-size:21px;font-weight:400;border-radius:4px}
-.menu button.on{background:var(--sticky);color:var(--text)}
-h2{font-size:21px;font-weight:400;color:var(--text);margin:20px 0 8px}
-.sub{font-size:15px}
-.btn{border:2px solid var(--ink);border-radius:14px 4px 14px 4px;font-size:18px;font-weight:400;box-shadow:var(--shadow);background:var(--card)}
-.btn.primary{background:var(--sticky);color:var(--text);border-color:var(--ink)}
-.btn.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
-.btn.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
-.btn.sm{font-size:16px;border-width:1.5px}
-.btn.link{border:0;box-shadow:none;background:none;color:var(--accent);font-size:16px}
-.btn:disabled{opacity:.4}
-.chip{border:1.5px solid var(--sub);border-radius:4px 10px 4px 10px;font-size:16px;font-weight:400;color:var(--text);background:var(--card)}
-.chip.on{background:var(--sticky);border-color:var(--ink);color:var(--text)}
-.seg{background:transparent;border:2px solid var(--ink);border-radius:6px;padding:3px;gap:3px}
-.seg button{font-size:17px;font-weight:400;border-radius:4px;color:var(--sub)}
-.seg button.on{background:var(--sticky);box-shadow:none;color:var(--text)}
-.tile{background:var(--sticky);border:1px solid var(--sticky-line);border-radius:3px;box-shadow:2px 3px 0 rgba(0,0,0,.12);transform:rotate(-1deg)}
-.tiles .tile:nth-child(2){transform:rotate(1.2deg)}.tiles .tile:nth-child(3){transform:rotate(-.6deg)}.tiles .tile:nth-child(4){transform:rotate(.9deg)}
-.tile .v{font-weight:400;font-size:27px}.tile .l{font-size:14px;color:var(--text);opacity:.75}
-.quick .btn{font-size:19px}.quick .btn small{font-size:14px}
-.card,.vl,.lel,.tcard,.wcard,.qbox,.epop,.fc .face{border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
-.hist li{font-size:17px}
-.h2row .btn.link{font-size:16px}
-.kgrid{gap:7px}
-.krow{font-size:15px;color:var(--sub)}
-.kcell{border:1px solid var(--line);border-radius:3px;background:var(--card);box-shadow:var(--shadow)}
-.kcell .ko{font-size:15px;color:var(--accent)}.kcell .ro{font-size:11px}
-.kcell.sel{background:var(--sticky);border-color:var(--ink)}
-.kcell.sel::after{color:var(--text)}
-.selbar{border-top:2px solid var(--ink)}
-.selbar span{font-size:16px}
-.ncell{border:1px solid var(--line);border-radius:2px;background:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:25% 25%;box-shadow:var(--shadow)}
-.ncell.ref{background:var(--sticky);border-color:var(--mark)}
-.ncell.ref .ni{color:var(--text)}
-.ncell .ni{font-size:12px}
-.wcard .prompt{font-weight:400}
-.wcard .task{font-size:15px}.wcard .ans{font-size:20px;font-weight:400}
-.wtools .btn{font-size:17px}
-.wopts .chip{font-size:15px}
-.wsetup .lbl{font-size:16px;color:var(--text)}
-.reps .chip{border-radius:50%;min-width:38px}
-.qhead{font-size:15px}
-.bar{background:var(--line)}.bar i{background:var(--mark)}
-.qbox .q{font-weight:400}
-.choices .btn{font-weight:400;font-size:21px}
-.choices .btn.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.choices .btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-.fb{font-size:18px;font-weight:400}
-.score{font-weight:400}
-.modes .btn{font-size:19px}
-.fc .big{font-weight:400}.fc .mean{font-weight:400;font-size:26px}
-.fc .yomi{font-weight:400;font-size:20px}
-.fc .ex{font-size:15px}.fc .ex .exjp{font-weight:500}
-.vl .w{font-weight:500;font-size:21px}.vl .k{font-size:14px}.vl .m{font-size:17px}
-.vl .exl{font-size:14px}
-.vl .chk{border-width:1.5px}
-.tjp{font-weight:500}.tko{font-size:15px}
-.trow .tag{border-radius:3px;font-family:var(--font-hand);font-size:14px}
-.yomi,.ruby .ry{color:var(--accent);font-weight:400}
-.ruby .rk{color:var(--sub)}
-.ruby .rg{color:var(--sub)}
-.gloss{border-radius:3px;background:var(--sticky);border:1px solid var(--sticky-line);font-size:15px}
-.le-h{font-size:17px}.le-h .t{font-size:13px}.le-h .m .sub{font-size:14px}
-.le-d{font-size:15px}
-.day .dh{font-size:18px;font-weight:400}
-.wrongs .chip{font-size:18px}
-.set .t{font-weight:400;font-size:20px}.set .d{font-size:14px}
-.sw{background:var(--line)}.sw.on{background:var(--ok)}
-select{border:1.5px solid var(--ink);border-radius:4px;font-family:var(--font-hand);font-size:17px}
-.sheet{border-radius:6px 6px 0 0;border-top:2px solid var(--ink)}
-.sheet .ro{font-weight:400;font-size:24px}.sheet .alt{font-size:16px}
-.toast{border-radius:4px;font-family:var(--font-hand);font-size:17px;font-weight:400}
-.empty{font-size:17px}
-/* 패드 크기 보정 (손글씨 글꼴은 조금 크게) */
-[data-layout="pad"] body{font-size:21px}
-[data-layout="pad"] header h1{font-size:32px}
-[data-layout="pad"] h2{font-size:24px}
-[data-layout="pad"] .sub{font-size:17px}
-[data-layout="pad"] .btn{font-size:21px}
-[data-layout="pad"] .btn.sm{font-size:18px}
-[data-layout="pad"] .chip{font-size:18px}
-[data-layout="pad"] .seg button{font-size:19px}
-[data-layout="pad"] .menu button{font-size:24px}
-[data-layout="pad"] .tile .v{font-size:34px}[data-layout="pad"] .tile .l{font-size:16px}
-[data-layout="pad"] .quick .btn{font-size:22px}[data-layout="pad"] .quick .btn small{font-size:16px}
-[data-layout="pad"] .kcell .ko{font-size:19px}[data-layout="pad"] .kcell .ro{font-size:13px}[data-layout="pad"] .krow{font-size:18px}
-[data-layout="pad"] .wtools .btn{font-size:20px}
-[data-layout="pad"] .choices .btn{font-size:26px}
-[data-layout="pad"] .hist li{font-size:19px}
-[data-layout="pad"] .vl .w{font-size:25px}[data-layout="pad"] .vl .m{font-size:19px}[data-layout="pad"] .vl .k{font-size:16px}[data-layout="pad"] .vl .exl{font-size:16px}
-[data-layout="pad"] .tjp{font-size:23px}[data-layout="pad"] .tko{font-size:17px}
-[data-layout="pad"] .le-h{font-size:19px}[data-layout="pad"] .day .dh{font-size:20px}
-[data-layout="pad"] .set .t{font-size:22px}[data-layout="pad"] .set .d{font-size:16px}
-[data-layout="pad"] .gloss{font-size:17px}
+.toast{font-family:var(--font-ko)}
+select{font-family:var(--font-ko)}
 </style>
 </head>
 <body>
@@ -1673,8 +1571,8 @@ function toggleGloss(rb){
   d.innerHTML=g?`<b class="jp">${esc(g.jp?g.jp+' ':'')}${esc(tok)}</b>${esc(g.ko)}`:`<b class="jp">${esc(tok)}</b><span class="sub">뜻 정보가 없습니다</span>`;
   exr.appendChild(d);
 }
-const JP_FONT='"Zen Maru Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif';
-const KO_FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif';
+const JP_FONT='"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Apple SD Gothic Neo",sans-serif';
+const KO_FONT='"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif';
 
 /* ════════════════ 저장소 (localStorage) ════════════════ */
 const KEY='jp-study-v1';
@@ -1698,7 +1596,7 @@ function applyTheme(){
   const t=S.settings.theme||'system';
   if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;
   const dark=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
-  const m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=dark?'#26272b':'#fffdf6';
+  const m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=dark?'#1c1f26':'#ffffff';
   try{W.cells.forEach(drawCell);if(W.ref)drawCell(W.ref)}catch(e){}
 }
 applyTheme();
