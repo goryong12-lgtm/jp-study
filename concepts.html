@@ -3,133 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>UI 컨셉 프리뷰 5종</title>
+<title>UI 컨셉 프리뷰 · 가독성 5종</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Serif+JP:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Nanum+Pen+Script&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gothic+A1:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#15161a;color:#eee;font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:20px 16px 60px}
+body{margin:0;background:#1b1d22;color:#eee;font-family:"Pretendard","Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}
 .lead{color:#aaa;font-size:14px;margin:0 0 20px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:26px;max-width:1200px;margin:0 auto}
-.concept h2{font-size:17px;margin:0 0 6px;display:flex;align-items:baseline;gap:8px}
+.concept h2{font-size:17px;margin:0 0 6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .concept h2 small{font-size:12px;color:#aaa;font-weight:400}
-.concept .desc{font-size:13px;color:#bbb;margin:0 0 10px;line-height:1.5;min-height:40px}
+.concept .desc{font-size:13px;color:#bbb;margin:0 0 10px;line-height:1.5;min-height:58px}
 .palette{display:flex;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .palette li{width:26px;height:26px;border-radius:8px;background:var(--c);border:1px solid rgba(255,255,255,.15)}
-/* ── 공통 목업 뼈대 (각 컨셉이 변수·세부만 바꿈) ── */
-.phone{--bg:#f5f3ee;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#e4e1db;--accent:#c0392b;--soft:#fdeeea;--ok:#2e8b57;--radius:16px;--font:inherit;--jp:inherit;--shadow:0 2px 10px rgba(0,0,0,.06);
+/* ── 공통 목업 뼈대 ── */
+.phone{--bg:#f7f8fa;--card:#fff;--text:#1f2937;--sub:#6b7280;--line:#e3e6eb;--accent:#2f6fed;--soft:#e8f0ff;--ok:#2e8b57;--radius:14px;--font:inherit;--jp:inherit;--shadow:0 1px 3px rgba(0,0,0,.06);
   width:100%;max-width:330px;height:640px;margin:0 auto;border-radius:30px;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;position:relative;border:8px solid #2a2b30;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .phone .in{padding:14px 14px 0;height:100%;overflow:hidden}
 .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.hdr .ttl{font-weight:800;font-size:17px}
-.hdr .menu{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr .ttl{font-weight:800;font-size:18px;letter-spacing:-.3px}
+.hdr .menu{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.tiles div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:9px 4px;text-align:center;box-shadow:var(--shadow)}
-.tiles b{display:block;font-size:19px;font-weight:800}
-.tiles i{font-style:normal;font-size:10px;color:var(--sub)}
-.sec{font-size:11px;color:var(--sub);font-weight:700;margin:0 0 6px;letter-spacing:.3px}
+.tiles div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 4px;text-align:center;box-shadow:var(--shadow)}
+.tiles b{display:block;font-size:20px;font-weight:800;letter-spacing:-.5px}
+.tiles i{font-style:normal;font-size:11px;color:var(--sub)}
+.sec{font-size:12px;color:var(--sub);font-weight:700;margin:0 0 6px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.quick span{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 6px;text-align:center;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+.quick span{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px 6px;text-align:center;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
 .quick span.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
 .kana{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
-.kana span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0 4px;text-align:center;font-family:var(--jp)}
-.kana span b{display:block;font-size:20px;font-weight:500;line-height:1.1}
-.kana span i{font-style:normal;font-size:10px;font-weight:700;color:var(--accent)}
+.kana span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 0 4px;text-align:center;font-family:var(--jp);box-shadow:var(--shadow)}
+.kana span b{display:block;font-size:21px;font-weight:500;line-height:1.1}
+.kana span i{font-style:normal;font-size:11px;font-weight:700;color:var(--accent);font-family:var(--font)}
 .kana span.sel{background:var(--soft);border-color:var(--accent)}
 .pad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.pad div{aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.pad div::before,.pad div::after{content:"";position:absolute;background:var(--line);opacity:.8}
+.pad div{aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.pad div::before,.pad div::after{content:"";position:absolute;background:var(--line);opacity:.9}
 .pad div::before{left:50%;top:0;bottom:0;width:1px}
 .pad div::after{top:50%;left:0;right:0;height:1px}
 .pad .ans{background:var(--soft);border-color:var(--accent)}
 .pad .ans .g{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;font-family:var(--jp);font-weight:500;z-index:1}
-.pad .lab{position:absolute;top:4px;left:8px;font-size:9px;font-weight:800;color:var(--accent);z-index:2}
+.pad .lab{position:absolute;top:5px;left:9px;font-size:10px;font-weight:800;color:var(--accent);z-index:2}
 .pad svg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .pad path{fill:none;stroke:var(--text);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.hist{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;box-shadow:var(--shadow)}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;font-size:13px;display:flex;justify-content:space-between;box-shadow:var(--shadow)}
 .hist b{color:var(--ok)}
-/* ── 1. 와시·먹 ── */
-.c1 .phone{--bg:#f3ecdc;--card:#fbf7ee;--text:#1f1a17;--sub:#6b625a;--line:#d9ccb3;--accent:#b7332b;--soft:#f6e3dc;--ok:#3f6b45;--radius:6px;--shadow:none;--font:"Noto Serif KR",serif;--jp:"Noto Serif JP",serif;
-  background-image:radial-gradient(rgba(120,90,40,.08) 1px,transparent 1px),radial-gradient(rgba(120,90,40,.06) 1px,transparent 1px);background-size:9px 9px,17px 17px;background-position:0 0,4px 6px}
-.c1 .hdr .ttl{letter-spacing:2px}
-.c1 .hdr .menu{border-radius:4px;border-color:#b7332b;color:#b7332b}
-.c1 .tiles div,.c1 .quick span,.c1 .kana span,.c1 .pad div,.c1 .hist{border-width:1.5px}
-.c1 .quick span.pri{background:#b7332b;box-shadow:inset 0 0 0 2px #fbf7ee,inset 0 0 0 3px #b7332b}
-.c1 .sec::before{content:"◆ ";color:#b7332b}
-/* ── 2. 사쿠라 파스텔 ── */
-.c2 .phone{--bg:#fff4f8;--card:#ffffff;--text:#4a3a4e;--sub:#9a8aa0;--line:#f3d6e3;--accent:#f06292;--soft:#ffe3ee;--ok:#5ec0a0;--radius:22px;--shadow:0 6px 16px rgba(240,98,146,.12);--font:"Zen Maru Gothic",sans-serif;--jp:"Zen Maru Gothic",sans-serif;
-  background-image:radial-gradient(circle at 20% 10%,#ffe0ec 0,transparent 35%),radial-gradient(circle at 85% 90%,#e8e4ff 0,transparent 40%)}
-.c2 .hdr .ttl::before{content:"🌸 "}
-.c2 .hdr .menu{border-radius:50%;background:#ffe3ee;border-color:#ffd0e0}
-.c2 .quick span{border-radius:999px;border-width:2px}
-.c2 .quick span.pri{background:linear-gradient(135deg,#f78fb3,#f06292);border-color:transparent}
-.c2 .kana span{border-radius:16px}
-.c2 .pad div{border-radius:24px}
-/* ── 3. 네온 도쿄 나이트 ── */
-.c3 .phone{--bg:#0b0d17;--card:#141829;--text:#eaf3ff;--sub:#7f8bb3;--line:#263052;--accent:#ff3d8a;--soft:#2a1230;--ok:#2cf5c6;--radius:12px;--shadow:0 0 0 1px rgba(44,245,198,.08);--font:"Share Tech Mono","Noto Sans KR",monospace;--jp:"Noto Sans JP",sans-serif;
-  background-image:linear-gradient(rgba(44,245,198,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(44,245,198,.06) 1px,transparent 1px);background-size:22px 22px}
-.c3 .hdr .ttl{color:#2cf5c6;text-shadow:0 0 12px rgba(44,245,198,.8)}
-.c3 .hdr .menu{border-color:#ff3d8a;color:#ff3d8a;box-shadow:0 0 10px rgba(255,61,138,.5)}
-.c3 .tiles b{color:#ff3d8a;text-shadow:0 0 10px rgba(255,61,138,.7)}
-.c3 .quick span.pri{background:transparent;color:#2cf5c6;border:1px solid #2cf5c6;box-shadow:0 0 14px rgba(44,245,198,.45),inset 0 0 10px rgba(44,245,198,.15)}
-.c3 .kana span i{color:#2cf5c6}
-.c3 .kana span.sel{border-color:#ff3d8a;box-shadow:0 0 10px rgba(255,61,138,.5)}
-.c3 .pad path{stroke:#2cf5c6;filter:drop-shadow(0 0 6px rgba(44,245,198,.9))}
-.c3 .pad .ans span{color:#ff3d8a;text-shadow:0 0 14px rgba(255,61,138,.8)}
-.c3 .pad .ans{background:#1a0f22;border-color:#ff3d8a}
-/* ── 4. 미니멀 모노 ── */
-.c4 .phone{--bg:#ffffff;--card:#ffffff;--text:#111;--sub:#888;--line:#e5e5e5;--accent:#1b1f8c;--soft:#eef0ff;--ok:#1b1f8c;--radius:0px;--shadow:none;--font:"Noto Sans KR",sans-serif;--jp:"Noto Sans JP",sans-serif}
-.c4 .hdr{border-bottom:2px solid #111;padding-bottom:10px}
-.c4 .hdr .ttl{font-weight:900;font-size:20px;letter-spacing:-.5px}
-.c4 .hdr .menu{border:0;font-size:22px}
-.c4 .tiles div{border:0;border-top:2px solid #111;border-radius:0;text-align:left;padding-left:0}
-.c4 .tiles b{font-size:24px;font-weight:900}
-.c4 .quick span{border:1px solid #111;border-radius:0}
-.c4 .quick span.pri{background:#111;border-color:#111}
-.c4 .kana span{border:0;border-bottom:1px solid #111;border-radius:0}
-.c4 .kana span.sel{background:#1b1f8c;color:#fff}
-.c4 .kana span.sel i{color:#fff}
-.c4 .pad div{border:1px solid #111;border-radius:0}
-.c4 .pad .ans{background:#fff}
-.c4 .hist{border:0;border-top:1px solid #111;border-radius:0;padding-left:0;padding-right:0}
-.c4 .sec{color:#111;text-transform:uppercase;letter-spacing:2px}
-/* ── 5. 연습장 노트 ── */
-.c5 .phone{--bg:#fdfbf3;--card:#fffdf6;--text:#2b2b2b;--sub:#8a8477;--line:#cfd8e6;--accent:#e4a400;--soft:#fff3c2;--ok:#3d7a3f;--radius:4px;--shadow:1px 2px 0 rgba(0,0,0,.12);--font:"Nanum Pen Script","Noto Sans KR",cursive;--jp:"Zen Maru Gothic",sans-serif;
-  background-image:linear-gradient(#dfe6f1 1px,transparent 1px);background-size:100% 22px;background-position:0 12px}
-.c5 .phone .in{font-size:17px}
-.c5 .hdr .ttl{font-size:26px;font-weight:400;border-bottom:3px solid #e4a400;line-height:1}
-.c5 .hdr .menu{border:2px dashed #8a8477;border-radius:6px}
-.c5 .tiles div{transform:rotate(-1deg);border:1px solid #e7d08a;background:#fff3c2}
-.c5 .tiles div:nth-child(2){transform:rotate(1.2deg)}
-.c5 .tiles b{font-size:24px;font-weight:400}
-.c5 .tiles i{font-size:13px}
-.c5 .quick span{font-size:17px;font-weight:400;border:2px solid #2b2b2b;border-radius:14px 4px 14px 4px}
-.c5 .quick span.pri{background:#fff3c2;color:#2b2b2b;border-color:#2b2b2b}
-.c5 .sec{font-size:15px}
-.c5 .kana span{border:1px solid #b9c4d6;background:#fff}
-.c5 .kana span i{font-size:13px}
-.c5 .pad div{border:1px solid #b9c4d6;border-radius:2px;background:#fff;background-image:linear-gradient(#e9eef6 1px,transparent 1px),linear-gradient(90deg,#e9eef6 1px,transparent 1px);background-size:25% 25%}
-.c5 .pad path{stroke:#3a3a3a;stroke-width:7}
-.c5 .pad .ans{background:#fff3c2;border-color:#e4a400}
-.c5 .hist{font-size:15px;border:1px solid #b9c4d6}
-.pick{max-width:1200px;margin:34px auto 0;background:#1f2127;border:1px solid #33363f;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;color:#ddd}
+.pick{max-width:1200px;margin:34px auto 0;background:#262930;border:1px solid #3a3e47;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;color:#ddd}
 .pick b{color:#fff}
-@media (max-width:420px){.grid{gap:22px}.phone{height:560px}}
+/* 1. 클린 블루 · Pretendard */
+.c1 .phone{--bg:#f6f7f9;--card:#ffffff;--text:#1f2937;--sub:#6b7280;--line:#e2e5ea;--accent:#2f6fed;--soft:#e9f0ff;--ok:#1e9e6a;--radius:14px;--font:"Pretendard","Noto Sans KR",sans-serif;--jp:"Noto Sans JP",sans-serif}
+/* 2. 웜 베이지 · Noto Sans */
+.c2 .phone{--bg:#f6f1e8;--card:#fffdf9;--text:#2d2a26;--sub:#7d756b;--line:#e6ddd0;--accent:#c0603f;--soft:#f8e6dc;--ok:#3f7d5a;--radius:14px;--font:"Noto Sans KR",sans-serif;--jp:"Noto Sans JP",sans-serif}
+/* 3. 세이지 그린 · IBM Plex Sans KR */
+.c3 .phone{--bg:#eef3ee;--card:#ffffff;--text:#1f3a2a;--sub:#5f7a68;--line:#d6e2d8;--accent:#3f7d5a;--soft:#e0efe4;--ok:#2e7d4f;--radius:12px;--font:"IBM Plex Sans KR",sans-serif;--jp:"Zen Kaku Gothic New",sans-serif}
+.c3 .quick span.pri{background:#3f7d5a}
+.c3 .tiles b{color:#3f7d5a}
+/* 4. 네이비 하이콘트라스트 · Gothic A1 */
+.c4 .phone{--bg:#f4f6fb;--card:#ffffff;--text:#14213d;--sub:#4b5675;--line:#d9deea;--accent:#e07a1f;--soft:#fff0e2;--ok:#1b7f5a;--radius:10px;--font:"Gothic A1",sans-serif;--jp:"Noto Sans JP",sans-serif}
+.c4 .phone .in{font-weight:700}
+.c4 .hdr .ttl{font-size:20px;font-weight:900}
+.c4 .tiles b{font-size:23px;font-weight:900}
+.c4 .tiles i{font-size:12px;font-weight:700}
+.c4 .quick span{font-size:14px;font-weight:900;border-width:2px;border-color:#14213d}
+.c4 .quick span.pri{background:#14213d;border-color:#14213d}
+.c4 .kana span{border-width:2px}
+.c4 .kana span.sel{border-color:#e07a1f}
+.c4 .pad div{border-width:2px;border-color:#14213d}
+.c4 .pad .ans{border-color:#e07a1f}
+.c4 .hist{font-weight:700}
+/* 5. 다크 소프트 · Noto Sans */
+.c5 .phone{--bg:#1e2126;--card:#2a2e35;--text:#e8eaed;--sub:#9aa3ad;--line:#3a4049;--accent:#5fb7ff;--soft:#223445;--ok:#5ad19a;--radius:14px;--shadow:none;--font:"Noto Sans KR",sans-serif;--jp:"Noto Sans JP",sans-serif}
+.c5 .quick span.pri{background:#3a86d6;border-color:#3a86d6}
+.c5 .pad path{stroke:#f3f5f7}
+@media (max-width:420px){.grid{gap:22px}.phone{height:600px}}
 </style>
 </head>
 <body>
-<h1>일본어 공부 앱 · UI 컨셉 프리뷰 5종</h1>
-<p class="lead">같은 홈 화면과 쓰기 연습 칸을 다섯 가지 분위기로 꾸민 목업입니다. 실제 동작은 하지 않고 모양만 비교하는 용도입니다. 각 폰 화면을 눌러 보면 글자 칸이 선택된 모습과 정답 칸이 보입니다.</p>
+<h1>일본어 공부 앱 · 가독성 컨셉 프리뷰 5종</h1>
+<p class="lead">모두 또렷한 고딕 계열 글꼴(한글 전용 무료 글꼴 + 일본어 Noto Sans JP)과 눈이 덜 피로한 색으로 잡았습니다. 손글씨 장식은 모두 뺐고, 구조는 지금 앱과 같습니다. 모양 비교용이며 실제 동작은 하지 않습니다.</p>
 <div class="grid" id="grid"></div>
-<div class="pick"><b>고르는 방법</b><br>마음에 드는 번호(또는 "1번 바탕에 3번 글자색"처럼 조합)를 알려 주시면 실제 앱 전체에 적용합니다. 화면 색상(화이트/블랙) 설정은 어느 컨셉에서도 그대로 유지됩니다.</div>
+<div class="pick"><b>고르는 방법</b><br>번호를 알려 주시면 실제 앱 전체에 적용합니다. "4번 글꼴에 2번 색"처럼 글꼴과 색을 따로 골라도 됩니다. 화면 색상(화이트/블랙) 설정과 패드 배치는 어느 컨셉에서도 유지됩니다.</div>
 <script>
 const C=[
- {k:'c1',n:'와시 · 먹',s:'和紙 종이 질감 + 먹색 + 주홍 도장',d:'일본 전통 종이 느낌의 크림색 바탕에 먹색 글씨, 포인트는 주홍(朱) 도장색. 명조체로 차분하고 "서예 연습장" 같은 인상.',p:['#f3ecdc','#fbf7ee','#1f1a17','#b7332b','#3f6b45']},
- {k:'c2',n:'사쿠라 파스텔',s:'벚꽃 분홍 + 라벤더, 둥근 모서리',d:'부드러운 분홍·보라 파스텔과 큼직하게 둥근 카드. 동글동글한 글꼴로 귀엽고 가볍게, 오래 봐도 피로가 적음.',p:['#fff4f8','#ffe3ee','#4a3a4e','#f06292','#5ec0a0']},
- {k:'c3',n:'네온 도쿄 나이트',s:'짙은 남색 + 네온 핑크·민트',d:'밤의 도쿄 간판처럼 어두운 바탕에 빛나는 네온 포인트. 손글씨 획도 빛나게 표시. 블랙 모드를 좋아하면 잘 맞음.',p:['#0b0d17','#141829','#eaf3ff','#ff3d8a','#2cf5c6']},
- {k:'c4',n:'미니멀 모노',s:'흰 바탕 + 검정 선 + 남색 포인트 하나',d:'장식을 다 걷어낸 스위스 스타일. 굵은 제목, 얇은 구분선, 넓은 여백. 내용에만 집중하고 싶을 때.',p:['#ffffff','#111111','#888888','#1b1f8c','#eef0ff']},
- {k:'c5',n:'연습장 노트',s:'줄 공책 + 모눈 칸 + 포스트잇',d:'학교 연습장을 그대로 옮긴 느낌. 손글씨 글꼴, 노란 메모지 통계, 모눈종이 쓰기 칸. 공부하는 기분이 가장 잘 남.',p:['#fdfbf3','#fff3c2','#2b2b2b','#e4a400','#cfd8e6']},
+ {k:'c1',n:'클린 블루',s:'Pretendard · 연회색 바탕 + 차분한 파랑',d:'가장 무난하고 또렷한 조합. 아이폰 기본 앱 같은 인상으로, 글자 대비가 충분하면서 바탕이 눈부시지 않습니다. 포인트는 파랑 하나만.',p:['#f6f7f9','#ffffff','#1f2937','#2f6fed','#1e9e6a']},
+ {k:'c2',n:'웜 베이지',s:'Noto Sans KR · 따뜻한 종이색 + 테라코타',d:'지금 앱의 따뜻한 느낌은 유지하되 손글씨를 빼고 깔끔한 고딕으로. 흰색보다 눈이 편한 베이지 바탕, 포인트는 채도를 낮춘 벽돌색.',p:['#f6f1e8','#fffdf9','#2d2a26','#c0603f','#3f7d5a']},
+ {k:'c3',n:'세이지 그린',s:'IBM Plex Sans KR · 연녹색 바탕 + 짙은 녹색 글자',d:'오래 봐도 피로가 적은 녹색 계열. 글자색을 완전한 검정 대신 짙은 녹색으로 해 부드럽고, 일본어는 각진 Zen Kaku Gothic으로 또렷하게.',p:['#eef3ee','#ffffff','#1f3a2a','#3f7d5a','#e0efe4']},
+ {k:'c4',n:'네이비 하이콘트라스트',s:'Gothic A1 · 굵은 글자 + 남색/주황',d:'가독성 최우선. 글자를 굵게, 테두리를 진하게, 남색 글자에 주황 포인트로 시인성을 최대로. 작은 화면이나 밝은 곳에서도 잘 보입니다.',p:['#f4f6fb','#ffffff','#14213d','#e07a1f','#1b7f5a']},
+ {k:'c5',n:'다크 소프트',s:'Noto Sans KR · 진회색 바탕 + 하늘색',d:'완전한 검정이 아닌 진회색 바탕에 밝은 회색 글자. 어두운 곳에서 눈부심이 적고 OLED 패드에서 특히 편합니다. 포인트는 부드러운 하늘색.',p:['#1e2126','#2a2e35','#e8eaed','#5fb7ff','#5ad19a']},
 ];
 const mock=()=>`<div class="phone"><div class="in">
   <div class="hdr"><span class="ttl">일본어 공부</span><span class="menu">☰</span></div>
