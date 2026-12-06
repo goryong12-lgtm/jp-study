@@ -30,3 +30,10 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub 쪽 일시 오류로 배포 단계가 가끔 실패하므로 1분 뒤 한 번 더 시도
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
