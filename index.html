@@ -438,6 +438,7 @@ select{font-family:var(--font-ko)}
   <div class="chips" id="v-chips"></div>
   <div class="row" style="margin-bottom:10px">
     <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button><button data-m="talk">회화</button></div>
+    <button class="chip" id="v-front" title="앞면에 한국어 뜻을 먼저 보여줍니다">뜻 먼저</button>
     <button class="chip" id="v-unk">모르는 것만</button>
     <button class="chip" id="v-shf" title="섞기">🔀</button>
   </div>
@@ -1576,7 +1577,7 @@ const KO_FONT='"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Ne
 
 /* ════════════════ 저장소 (localStorage) ════════════════ */
 const KEY='jp-study-v1';
-const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3,eraser:'m',penOnly:false,lockScroll:false,order:'seq'}}};
+const DEF={known:{},wrong:{},quiz:{total:0,correct:0},log:[],settings:{tts:true,qn:10,theme:'system',layout:'auto',vocabFront:'jp',write:{script:'h',dir:'ko2jp',trace:false,mode:'card',reps:3,eraser:'m',penOnly:false,lockScroll:false,order:'seq'}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 function load(){
@@ -2063,11 +2064,11 @@ function renderTalk(){
 function renderVocab(){
   if(!V.list)rebuildVocab();
   $$('#v-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.mode));
-  const talk=V.mode==='talk';
-  $('#v-unk').style.display=talk?'none':''; $('#v-shf').style.display=talk?'none':'';
+  const talk=V.mode==='talk', koFirst=S.settings.vocabFront==='ko';
+  $('#v-unk').style.display=talk?'none':''; $('#v-shf').style.display=talk?'none':''; $('#v-front').style.display=(talk||V.mode==='list')?'none':'';
   if(talk){renderTalk();return}
   $('#v-chips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===V.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
-  $('#v-unk').classList.toggle('on',V.unknownOnly); $('#v-shf').classList.toggle('on',V.shuffle);
+  $('#v-unk').classList.toggle('on',V.unknownOnly); $('#v-shf').classList.toggle('on',V.shuffle); $('#v-front').classList.toggle('on',koFirst);
   const body=$('#v-body');
   if(!V.list.length){body.innerHTML='<div class="empty">표시할 단어가 없습니다 🎉<br><span class="sub">분류나 필터를 바꿔 보세요</span></div>';return}
   if(V.mode==='list'){
@@ -2079,7 +2080,7 @@ function renderVocab(){
   const badge=`<span class="tag">${esc(w.cat)}</span>${known?'<span class="st">외움</span>':''}`;
   body.innerHTML=`<div class="sub" style="text-align:center">${V.idx+1} / ${V.list.length}</div>
     <div class="fc ${V.flipped?'flip':''}" id="fc"><div class="inner">
-      <div class="face front">${badge}<div class="big jp">${esc(w.jp)}</div><div class="hint">탭하여 뒤집기</div></div>
+      <div class="face front">${badge}${koFirst?`<div class="mean" style="margin-top:0;font-size:30px">${esc(w.ko)}</div><div class="hint">탭하여 일본어 보기</div>`:`<div class="big jp">${esc(w.jp)}</div><div class="hint">탭하여 뜻 보기</div>`}</div>
       <div class="face back">${badge}<div class="big jp">${esc(w.jp)}</div>${w.kana!==w.jp?`<div class="kana jp">${esc(w.kana)}</div>`:''}<div class="yomi">${esc(w.yomi)}</div><div class="mean">${esc(w.ko)}</div>
         ${w.ex?`<div class="ex"><div class="jp exjp">${esc(w.ex.jp)}</div><div class="exr">${rubyHtml(w.ex.kana,w.ex.yomi)}</div><div class="exko">${esc(w.ex.ko)}</div></div>`:''}</div>
     </div></div>
@@ -2095,6 +2096,7 @@ $('#scr-vocab').addEventListener('click',e=>{
   const spk=e.target.closest('[data-spk]'); if(spk){const [i,k]=spk.dataset.spk.split(':');const t=TALKS[+i];if(t)speak(t[k].jp,true);return}
   const ta=e.target.closest('[data-ta]'); if(ta&&ta.classList.contains('hid')){D.open.add(+ta.dataset.ta);renderTalk();return}
   if(e.target.closest('#v-unk')){V.unknownOnly=!V.unknownOnly;rebuildVocab();renderVocab();return}
+  if(e.target.closest('#v-front')){S.settings.vocabFront=S.settings.vocabFront==='ko'?'jp':'ko';save();V.flipped=false;renderVocab();toast(S.settings.vocabFront==='ko'?'앞면: 한국어 뜻 → 탭하면 일본어':'앞면: 일본어 → 탭하면 뜻');return}
   if(e.target.closest('#v-shf')){V.shuffle=!V.shuffle;rebuildVocab();renderVocab();toast(V.shuffle?'섞기 켬':'섞기 끔');return}
   const chk=e.target.closest('[data-chk]'); if(chk){const id=chk.dataset.chk;if(S.known[id])delete S.known[id];else S.known[id]=true;save();chk.classList.toggle('on',!!S.known[id]);return}
   const li=e.target.closest('.vl li'); if(li){const w=WORDS.find(x=>x.id===li.dataset.id);if(w)speak(readOf(w));return}
