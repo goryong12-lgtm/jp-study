@@ -294,29 +294,31 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 .sheet .ro{font-size:22px;font-weight:700;margin-top:6px}
 .sheet .alt{font-size:15px;color:var(--sub);margin-top:4px}
 .sheet{max-height:94vh;overflow-y:auto}
-/* 그림 연상 */
-.mn{display:flex;gap:12px;align-items:center;text-align:left;background:var(--accent-soft);border-radius:14px;padding:10px 14px;margin-top:12px;font-weight:400}
-.mn-e{font-size:40px;line-height:1;flex:0 0 auto}
-.mn-t{font-size:15px;line-height:1.45;color:var(--text)}
-.mn-t b,.pcard .px b{color:var(--accent);font-weight:800}
-.mn-s{font-size:13px;color:var(--sub);margin-top:3px}
-.plist{display:grid;grid-template-columns:1fr;gap:8px}
-.pcard{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;color:inherit;font:inherit;user-select:none;-webkit-user-select:none}
+/* 그림 연상: 그림 위에 글자를 겹쳐 보여 줌 */
+.picw{--s:96px;display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:middle}
+.pic{width:var(--s);height:var(--s);display:grid;place-items:center;background:#fdf5e2;border-radius:18%;overflow:hidden;flex:0 0 auto}
+.pic>*{grid-area:1/1;line-height:1}
+.pic-e{font-size:calc(var(--s)*.88)}
+.pic-g{font-size:calc(var(--s)*.8);font-weight:500;color:rgba(17,24,39,.7);text-shadow:0 0 2px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.8)}
+.pic.two .pic-g{font-size:calc(var(--s)*.46)}
+.pic-n{font-size:13px;font-weight:700;color:var(--text);line-height:1.2;text-align:center}
+.plist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 8px;color:inherit;font:inherit;user-select:none;-webkit-user-select:none}
 .pcard:active{background:var(--accent-soft)}
-.pcard .pg{font-size:40px;width:58px;text-align:center;flex:0 0 auto;line-height:1.1;font-weight:500}
-.pcard .pg.two{font-size:27px}
-.pcard .pe{font-size:34px;width:44px;text-align:center;flex:0 0 auto;line-height:1}
-.pcard .pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.pcard .pk{font-weight:700;font-size:16px}
-.pcard .pk small{font-weight:500;font-size:12px;color:var(--sub)}
-.pcard .px{font-size:14px;line-height:1.4}
-[data-layout="pad"] .plist{grid-template-columns:1fr 1fr;gap:10px}
-[data-layout="pad"] .pcard .pg{font-size:52px;width:72px}
-[data-layout="pad"] .pcard .pg.two{font-size:34px}
-[data-layout="pad"] .pcard .pe{font-size:42px;width:54px}
-[data-layout="pad"] .pcard .px{font-size:16px}
-[data-layout="pad"] .mn-e{font-size:52px}
-[data-layout="pad"] .mn-t{font-size:17px}
+.pcard .picw{--s:88px}
+.pcard .pk{font-size:12px;color:var(--sub)}
+.sheet .hero{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.sheet .picw{--s:124px}
+.sheet .pic-n{font-size:16px}
+.fb .picw{margin-top:10px}
+.wcard .wrow{display:flex;align-items:center;justify-content:center;gap:18px}
+.wcard .picw{--s:84px}
+[data-layout="pad"] .plist{grid-template-columns:repeat(5,1fr);gap:10px}
+[data-layout="pad"] .pcard .picw{--s:112px}
+[data-layout="pad"] .pic-n{font-size:16px}
+[data-layout="pad"] .pcard .pk{font-size:14px}
+[data-layout="pad"] .sheet .picw{--s:170px}
+[data-layout="pad"] .wcard .picw{--s:116px}
 .sheet .acts{display:flex;gap:8px;margin-top:18px}
 .sheet .acts .btn{flex:1;padding:10px 8px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);
@@ -528,104 +530,104 @@ const GROUP_NAMES={sei:'청음',daku:'탁음',han:'반탁음',yo:'요음'};
 
 /* ════════════════════════════════════════════
    데이터 ①-2 그림 연상 (글자 모양 → 그림 → 소리)
-   형식: 글자:[그림(이모지), 이야기]  ·  *별표* 안은 소리가 나는 부분(강조 표시)
+   형식: 글자:[그림(이모지), 그림 이름]  ·  그림 위에 글자를 겹쳐 보여 줍니다
    탁음·반탁음·요음은 청음 그림에서 자동으로 만들어집니다
    ════════════════════════════════════════════ */
 const MNEMO={
  /* 히라가나 */
- 'あ':['👶','*아*기를 포대기로 감싸 안은 모습. 십자 띠 아래에 동그랗게 안긴 아기'],
- 'い':['🦷','앞니 두 개가 나란히 서 있다. *이*(치아) 두 개'],
- 'う':['☂️','위의 점은 빗방울, 아래는 구부러진 *우*산 손잡이'],
- 'え':['🏃','"*에*잇!" 하고 달려 나가는 사람의 옆모습'],
- 'お':['⛳','あ와 닮았지만 오른쪽 위로 공(점)이 날아간다. "*오*! 나이스 샷"'],
- 'か':['🔪','*칼*로 "카악" 내리치는 모양. 옆의 점은 튀어 나간 조각'],
- 'き':['🔑','톱니가 두 줄 달린 열쇠. 영어로 *키*(key)'],
- 'く':['🍪','*쿠*키를 먹으려고 크게 벌린 입( < )'],
- 'け':['🍰','*케*이크 옆에 세워 둔 칼(왼쪽)과 포크(오른쪽)'],
- 'こ':['👃','위아래 두 줄은 콧구멍 두 개. *코*'],
- 'さ':['🍭','막대에 꽂힌 *사*탕. き(키)보다 가로줄이 하나 적다'],
- 'し':['🎣','낚*시* 바늘 모양'],
- 'す':['🥤','가운데가 빙글 꼬인 빨대, *스*트로'],
- 'せ':['🤲','*세*수하려고 물을 받는 두 손'],
- 'そ':['⚡','*소*나기 올 때 지그재그로 떨어지는 번개'],
- 'た':['🚕','왼쪽은 알파벳 t, 오른쪽은 a 자리 → ta. 택시에 "*타*!"'],
- 'ち':['🧀','숫자 5와 닮았다. *치*즈 5장'],
- 'つ':['🌊','크게 말려 넘어오는 파도, *츠*나미'],
- 'て':['🍽️','알파벳 T를 흘려 쓴 모양. T자 *테*이블'],
- 'と':['🍅','*토*마토에 꼭지가 삐죽 솟았다'],
- 'な':['🎀','아래가 동그랗게 묶인 *나*비 매듭'],
- 'に':['2️⃣','오른쪽 두 줄은 한자 二(2). 일본어로 2는 "*니*"'],
- 'ぬ':['🍜','꼬불꼬불 엉킨 *누*들. め(메)와 닮았지만 끝에 고리가 있다'],
- 'ね':['🐱','꼬리를 동그랗게 말고 앉은 고양이. 일본어로 고양이는 "*네*코"'],
- 'の':['🚫','동그라미에 사선을 그은 금지 표지판, *노*(NO)'],
- 'は':['😄','세로줄 두 개를 가로줄이 잇는 알파벳 H 모양. "*하*하"'],
- 'ひ':['😁','"*히*~" 하고 웃는 입 모양'],
- 'ふ':['🗻','봉우리에 구름이 걸린 *후*지산'],
- 'へ':['⛰️','언덕을 넘느라 "*헤*엑헤엑"'],
- 'ほ':['🏨','は(H) 위에 지붕(가로줄)을 하나 더 얹은 *호*텔'],
- 'ま':['🎤','스탠드에 꽂힌 *마*이크'],
- 'み':['🎵','꼬리가 길게 늘어진 음표. 도레*미*'],
- 'む':['🐄','소가 "*무*~" 하고 운다. 동그란 고리는 코뚜레'],
- 'め':['👁️','눈 모양. 일본어로 눈은 "*메*(目)". ぬ(누)와 달리 끝에 고리가 없다'],
- 'も':['🪱','낚싯바늘(し)에 미끼를 두 줄 "*모*아" 꿰었다'],
- 'や':['🌴','바람에 휜 *야*자수'],
- 'ゆ':['↩️','빙 돌아 나오는 *유*턴 길'],
- 'よ':['🪀','줄 끝에 매달린 *요*요'],
- 'ら':['📻','안테나(위의 점)를 세운 *라*디오'],
- 'り':['🎗️','두 가닥이 늘어진 *리*본'],
- 'る':['➰','끝에 동그란 *루*프(고리)가 달렸다'],
- 'れ':['🏁','ね(네)와 닮았지만 꼬리가 말리지 않고 *레*이스하듯 밖으로 뻗는다'],
- 'ろ':['🚀','る(루)에서 고리가 빠져 숫자 3처럼 생겼다. 3, 2, 1 *로*켓 발사'],
- 'わ':['😮','"*와*~" 하고 크게 벌린 둥근 입. ね·れ와 왼쪽은 같고 오른쪽만 둥글다'],
- 'を':['🤾','"*오*!" 하며 뛰어넘는 사람. 조사 "~을/를"로만 쓰고 발음은 お와 같다'],
- 'ん':['🙆','알파벳 n을 흘려 쓴 모양. n → "*응*"'],
+ 'あ':['👶','아기'],
+ 'い':['🦷','이 (치아)'],
+ 'う':['☂️','우산'],
+ 'え':['🏃','에잇! 달리기'],
+ 'お':['⛳','오! 골프공'],
+ 'か':['🔪','칼'],
+ 'き':['🔑','키 (열쇠)'],
+ 'く':['🍪','쿠키'],
+ 'け':['🍰','케이크'],
+ 'こ':['👃','코'],
+ 'さ':['🍭','사탕'],
+ 'し':['🎣','낚시'],
+ 'す':['🥤','스트로'],
+ 'せ':['🤲','세수'],
+ 'そ':['⚡','소나기 번개'],
+ 'た':['🚕','타! 택시'],
+ 'ち':['🧀','치즈'],
+ 'つ':['🌊','츠나미'],
+ 'て':['🍽️','테이블'],
+ 'と':['🍅','토마토'],
+ 'な':['🎀','나비매듭'],
+ 'に':['2️⃣','니 (숫자 2)'],
+ 'ぬ':['🍜','누들'],
+ 'ね':['🐱','네코 (고양이)'],
+ 'の':['🚫','노 (NO)'],
+ 'は':['😄','하하'],
+ 'ひ':['😁','히~'],
+ 'ふ':['🗻','후지산'],
+ 'へ':['⛰️','헤엑 언덕'],
+ 'ほ':['🏨','호텔'],
+ 'ま':['🎤','마이크'],
+ 'み':['🎵','도레미'],
+ 'む':['🐄','무~ 소'],
+ 'め':['👁️','메 (눈)'],
+ 'も':['🪱','모은 미끼'],
+ 'や':['🌴','야자수'],
+ 'ゆ':['↩️','유턴'],
+ 'よ':['🪀','요요'],
+ 'ら':['📻','라디오'],
+ 'り':['🎗️','리본'],
+ 'る':['➰','루프'],
+ 'れ':['🏁','레이스'],
+ 'ろ':['🚀','로켓'],
+ 'わ':['😮','와~'],
+ 'を':['🤾','오! 점프'],
+ 'ん':['🙆','응 (n)'],
  /* 가타카나 */
- 'ア':['🪓','도끼 모양. 찍히면 "*아*야!"'],
- 'イ':['🎨','그림을 올려놓는 받침대, *이*젤'],
- 'ウ':['🏠','굴뚝이 솟은 지붕. *우*리 집 (う와 닮았다)'],
- 'エ':['🏗️','철골 H빔을 눕혀 놓았다. *에*이치(H)'],
- 'オ':['🤸','팔을 벌리고 한 발을 든 사람. "*오*!"'],
- 'カ':['🔪','か(카)에서 점을 빼고 각지게 쓴 *칼*'],
- 'キ':['🔑','き(키)에서 아래 둥근 부분을 뺀 열쇠, *키*'],
- 'ク':['🐦','새가 부리로 "*쿡*" 쪼는 모양'],
- 'ケ':['🔤','알파벳 K를 비스듬히 쓴 모양. *케*이(K)'],
- 'コ':['📐','네모의 모서리, *코*너'],
- 'サ':['🪜','*사*다리 모양'],
- 'シ':['😊','점 둘은 눈, 아래에서 위로 올라간 선은 "*시*~" 웃는 입. 점이 위아래로 놓인다 (ツ와 구별)'],
- 'ス':['⛷️','다리를 벌리고 *스*키 타는 사람'],
- 'セ':['🤲','せ(세)를 각지게 쓴 모양. *세*수하는 손'],
- 'ソ':['🐂','*소*의 뿔 두 개. 위에서 아래로 긋는다 (ン과 구별)'],
- 'タ':['🏹','ク(쿠)에 줄 하나. 활에 화살을 메겨 "*타*앙!"'],
- 'チ':['📣','두 팔을 벌리고 한 다리로 선 *치*어리더'],
- 'ツ':['🌊','*츠*나미의 물방울이 위에서 떨어진다. 점이 옆으로 나란하고 위에서 아래로 긋는다 (シ와 구별)'],
- 'テ':['📡','지붕 위 *테*레비(TV) 안테나'],
- 'ト':['🪵','가지가 하나 난 나무 *토*막'],
- 'ナ':['🗡️','십자 모양 *나*이프'],
- 'ニ':['2️⃣','한자 二(2) 그대로. 일본어로 2는 "*니*"'],
- 'ヌ':['🥢','젓가락으로 *누*들을 집었다'],
- 'ネ':['👔','*넥*타이를 맨 사람'],
- 'ノ':['🛶','배를 젓는 *노* 한 자루'],
- 'ハ':['😄','"*하*하" 웃으면 눈썹이 팔(八)자가 된다'],
- 'ヒ':['😁','ひ(히)처럼 "*히*~" 웃는 입을 옆에서 본 모양'],
- 'フ':['🪝','갈고리, *후*크'],
- 'ヘ':['⛰️','へ와 거의 같다. 언덕을 넘느라 "*헤*엑헤엑"'],
- 'ホ':['💂','십자가 양옆에 *호*위병 둘'],
- 'マ':['🖱️','*마*우스 화살표 커서 모양'],
- 'ミ':['🎼','줄 세 개. 도레*미*의 세 번째 음'],
- 'ム':['💪','"*무*거워!" 힘주어 굽힌 팔'],
- 'メ':['❌','*메*모에 친 X 표시'],
- 'モ':['🪱','も(모)를 각지게 쓴 모양. 미끼를 "*모*아" 꿴 낚싯바늘'],
- 'ヤ':['🌴','や(야)를 각지게 쓴 모양. 휜 *야*자수'],
- 'ユ':['🛳️','긴 바닥 위에 선실이 있는 *유*람선 옆모습'],
- 'ヨ':['🍴','옆으로 눕힌 포크. *요*리할 때 쓴다'],
- 'ラ':['🍜','フ 모양 그릇에 뚜껑(윗줄)을 덮은 *라*면'],
- 'リ':['🎗️','り(리)와 같은 두 가닥 *리*본'],
- 'ル':['🛣️','두 갈래로 갈라지는 길, *루*트'],
- 'レ':['✔️','꺾여 올라가는 체크 표시. "*레*디, 체크!"'],
- 'ロ':['🤖','네모난 *로*봇 얼굴'],
- 'ワ':['🍷','*와*인 잔'],
- 'ヲ':['➖','フ(후)에 가로줄을 하나 더 그은 모양. 거의 쓰지 않고 발음은 "*오*"'],
- 'ン':['😉','점 하나는 윙크한 눈, 아래에서 위로 올라간 선은 입. "*응*!" (ソ와 구별)'],
+ 'ア':['🪓','아야! 도끼'],
+ 'イ':['🎨','이젤'],
+ 'ウ':['🏠','우리 집'],
+ 'エ':['🏗️','에이치 빔'],
+ 'オ':['🤸','오! 체조'],
+ 'カ':['🔪','칼'],
+ 'キ':['🔑','키 (열쇠)'],
+ 'ク':['🐦','쿡! 새 부리'],
+ 'ケ':['🔤','케이 (K)'],
+ 'コ':['📐','코너'],
+ 'サ':['🪜','사다리'],
+ 'シ':['😊','시~ 웃음'],
+ 'ス':['⛷️','스키'],
+ 'セ':['🤲','세수'],
+ 'ソ':['🐂','소뿔'],
+ 'タ':['🏹','타앙! 활'],
+ 'チ':['📣','치어리더'],
+ 'ツ':['🌊','츠나미'],
+ 'テ':['📡','테레비 안테나'],
+ 'ト':['🪵','토막'],
+ 'ナ':['🗡️','나이프'],
+ 'ニ':['2️⃣','니 (숫자 2)'],
+ 'ヌ':['🥢','누들'],
+ 'ネ':['👔','넥타이'],
+ 'ノ':['🛶','노 (배 젓는)'],
+ 'ハ':['😄','하하'],
+ 'ヒ':['😁','히~'],
+ 'フ':['🪝','후크'],
+ 'ヘ':['⛰️','헤엑 언덕'],
+ 'ホ':['💂','호위병'],
+ 'マ':['🖱️','마우스'],
+ 'ミ':['🎼','도레미'],
+ 'ム':['💪','무거워!'],
+ 'メ':['❌','메모 X'],
+ 'モ':['🪱','모은 미끼'],
+ 'ヤ':['🌴','야자수'],
+ 'ユ':['🛳️','유람선'],
+ 'ヨ':['🍴','요리 포크'],
+ 'ラ':['🍜','라면'],
+ 'リ':['🎗️','리본'],
+ 'ル':['🛣️','루트'],
+ 'レ':['✔️','레디 체크'],
+ 'ロ':['🤖','로봇'],
+ 'ワ':['🍷','와인'],
+ 'ヲ':['➖','오 (줄 하나)'],
+ 'ン':['😉','응! 윙크'],
 };
 
 /* ════════════════════════════════════════════
@@ -1910,28 +1912,20 @@ $('#scr-log').addEventListener('click',e=>{
 const K={script:'h',group:'all',pick:false,pic:false,sel:new Set()};
 function kanaVisible(){return KANA_ALL.filter(x=>K.group==='all'||x.g===K.group)}
 function kanaChar(x,s){return s==='k'?x.k:x.h}
-/* 그림 연상: 글자(히라가나·가타카나) → {e:그림, t:이야기, sub:바탕 글자의 이야기} */
-const koOf=ch=>(KANA_BY_H[toHira(ch)]||{}).ko||'';
+/* 그림 연상: 글자(히라가나·가타카나) → {e:그림, n:그림 이름}. 탁음·반탁음·요음은 바탕 글자의 그림을 씀 */
 function mnemoOf(ch){
-  const m=MNEMO[ch]; if(m)return {e:m[0],t:m[1]};
-  if(ch.length===2){ /* 요음: き + 작은 ゃ */
-    const b=mnemoOf(ch[0]), big=String.fromCharCode(ch.charCodeAt(1)+1); if(!b)return null;
-    return {e:b.e,t:`${ch[0]}(${koOf(ch[0])}) 옆에 작은 ${ch[1]}(${koOf(big)})를 붙여 한 박자로 읽는다 → *${koOf(ch)}*`,sub:b.sub||{ch:ch[0],t:b.t}};
-  }
-  const d=ch.normalize('NFD'); if(d.length!==2)return null; /* 탁음·반탁음: か + ゛ */
-  const b=mnemoOf(d[0]); if(!b)return null;
-  const t=d[1]==='\u3099'?`${d[0]}(${koOf(d[0])})에 점 두 개(゛)를 찍으면 소리가 탁해진다 → *${koOf(ch)}*`
-                         :`${d[0]}(${koOf(d[0])})에 동그라미(゜)를 붙이면 터지는 소리가 된다 → *${koOf(ch)}*`;
-  return {e:b.e,t,sub:{ch:d[0],t:b.t}};
+  const m=MNEMO[ch]; if(m)return {e:m[0],n:m[1]};
+  if(ch.length===2){const b=mnemoOf(ch[0]);return b&&{e:b.e,n:b.n}}
+  const d=ch.normalize('NFD'); if(d.length!==2)return null;
+  const b=mnemoOf(d[0]); return b&&{e:b.e,n:b.n};
 }
-const mnFmt=t=>esc(t).replace(/\*(.+?)\*/g,'<b>$1</b>');
-function mnHtml(ch){
+/* o.noGlyph: 글자를 겹치지 않음(답을 가릴 때) · o.noName: 그림 이름 숨김 */
+function picHtml(ch,o={}){
   const m=mnemoOf(ch); if(!m)return '';
-  return `<div class="mn"><div class="mn-e">${m.e}</div><div class="mn-t">${mnFmt(m.t)}${m.sub?`<div class="mn-s"><span class="jp">${m.sub.ch}</span> 그림: ${mnFmt(m.sub.t)}</div>`:''}</div></div>`;
+  return `<span class="picw"><span class="pic ${ch.length>1?'two':''}"><span class="pic-e">${m.e}</span>${o.noGlyph?'':`<span class="pic-g jp">${ch}</span>`}</span>${o.noName?'':`<span class="pic-n">${esc(m.n)}</span>`}</span>`;
 }
 function picCard(x,s){
-  const ch=kanaChar(x,s), m=mnemoOf(ch)||{e:'',t:''};
-  return `<button class="pcard" data-h="${x.h}" data-s="${s}"><span class="pg jp ${ch.length>1?'two':''}">${ch}</span><span class="pe">${m.e}</span><span class="pt"><span class="pk">${x.ko} <small>${x.r}</small></span><span class="px">${mnFmt(m.t)}</span></span></button>`;
+  return `<button class="pcard" data-h="${x.h}" data-s="${s}">${picHtml(kanaChar(x,s))}<span class="pk">${x.ko} · ${x.r}</span></button>`;
 }
 function cellHtml(c){
   const x=KANA_BY_H[c[0]];
@@ -1946,7 +1940,7 @@ function renderKana(){
     .map(([k,n])=>`<button class="chip ${K.group===k?'on':''}" data-g="${k}">${n}</button>`).join('');
   const pick=$('#kana-pick'); pick.classList.toggle('on',K.pick); pick.textContent=K.pick?'✓ 고르기 끝':'✍️ 글자 고르기';
   const pic=$('#kana-pic'); pic.classList.toggle('on',K.pic); pic.textContent=K.pic?'✓ 그림 보는 중':'🖼 그림으로 외우기';
-  $('#kana-hint').textContent=K.pick?'연습할 글자를 누르세요. 행 이름을 누르면 그 행 전체가 선택됩니다':K.pic?'글자 모양을 그림과 이야기로 떠올려 보세요':'글자를 누르면 발음과 그림 설명이 나옵니다';
+  $('#kana-hint').textContent=K.pick?'연습할 글자를 누르세요. 행 이름을 누르면 그 행 전체가 선택됩니다':K.pic?'그림 위에 겹친 글자 모양을 떠올려 보세요':'글자를 누르면 발음과 그림이 나옵니다';
   const scripts=K.script==='b'?['h','k']:[K.script];
   if(K.pic)$('#kana-body').innerHTML=KANA_GROUPS.filter(g=>K.group==='all'||g.key===K.group).map(g=>
     `<h2>${g.name}</h2><div class="plist">`+g.rows.flatMap(r=>r.filter(Boolean).flatMap(c=>scripts.map(s=>picCard(KANA_BY_H[c[0]],s)))).join('')+'</div>').join('');
@@ -1997,9 +1991,8 @@ function openKana(h,s){
   const k=KANA_BY_H[h]; if(!k)return;
   const kata=(s||K.script)==='k', both=!s&&K.script==='b';
   const ch=kata?k.k:k.h, alt=kata?k.h:k.k;
-  openSheet(`<div class="huge jp">${ch}</div><div class="ro">${k.ko} <span class="sub" style="font-size:16px">${k.r}</span></div>
+  openSheet(`<div class="hero"><div class="huge jp">${ch}</div>${picHtml(ch)}${both?picHtml(alt):''}</div><div class="ro">${k.ko} <span class="sub" style="font-size:16px">${k.r}</span></div>
     <div class="alt">${kata?'히라가나':'가타카나'}: <span class="jp" style="font-size:20px">${alt}</span> · ${GROUP_NAMES[k.g]} <span class="jp">${k.rowKey}</span>행</div>
-    ${mnHtml(ch)}${both?`<div class="alt" style="margin-top:10px">가타카나 <span class="jp" style="font-size:20px">${alt}</span></div>${mnHtml(alt)}`:''}
     <div class="acts"><button class="btn primary" id="sh-speak">🔊 듣기</button><button class="btn" id="sh-write">✍️ 쓰기</button><button class="btn" id="sh-close">닫기</button></div>`);
   $('#sh-speak').onclick=()=>speak(ch,true); $('#sh-close').onclick=closeSheet;
   $('#sh-write').onclick=()=>{hideSheet();W.range={type:'sel',items:[k]};W.active=false;show('write',{replace:true})};
@@ -2015,7 +2008,7 @@ const DIR_LABEL={ko2jp:'한글 → 일어',jp2ko:'일어 → 한글',mix:'섞어
 function rangeItems(){const r=W.range;if(r.type==='sel')return r.items;return r.g==='all'?KANA_ALL:KANA_ALL.filter(x=>x.g===r.g)}
 function rangeLabel(){const r=W.range;return r.type==='sel'?`고른 글자 ${r.items.length}개`:`${r.g==='all'?'전체':GROUP_NAMES[r.g]} ${rangeItems().length}개`}
 function renderWriteSetup(){
-  const w=WS(), n=rangeItems().length, total=n*(w.script==='b'?2:1), note=w.mode==='note';
+  const w=WS(), n=rangeItems().length, total=n*(w.script==='b'?2:1);
   const seg=(key,opts)=>`<div class="seg" data-wseg="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${w[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
   $('#write-body').innerHTML=`<div class="card wsetup">
     <div class="opt"><div class="lbl">연습 범위 · <b style="color:var(--text)">${rangeLabel()}</b></div>
@@ -2023,9 +2016,6 @@ function renderWriteSetup(){
         .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
         <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">표에서 직접 고르기…</button></div></div>
     <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서 (あ い う え お)'],['shuffle','섞어서']])}</div>
-    <div class="opt"><div class="lbl">쓰기 방식</div>${seg('mode',[['card','카드 (글자당 1번)'],['note','노트 (여러 번)']])}
-      ${note?`<div class="lbl" style="margin-top:10px">한 글자당 쓰는 횟수 · <b style="color:var(--text)">${w.reps}번</b></div>
-      <div class="reps">${[1,2,3,4,5,6,7,8,9,10].map(r=>`<button class="chip ${w.reps===r?'on':''}" data-wrep="${r}">${r}</button>`).join('')}</div>`:''}</div>
     <div class="opt"><div class="lbl">글자</div>${seg('script',[['h','히라가나'],['k','가타카나'],['b','둘 다']])}</div>
     <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}
       <div class="sub" style="margin-top:6px">${w.dir==='ko2jp'?'한글 발음(아)을 보고 가나(あ)를 씁니다':w.dir==='jp2ko'?'가나(あ)를 보고 한글 발음(아)을 씁니다':'두 방향이 무작위로 섞여 나옵니다'}</div></div>
@@ -2033,7 +2023,7 @@ function renderWriteSetup(){
     <div class="set"><div><div class="t">펜으로만 쓰기</div><div class="d">Apple Pencil·S펜만 인식하고 손가락 터치는 무시합니다 (손바닥이 닿아도 선이 생기지 않음)</div></div><button class="sw ${w.penOnly?'on':''}" data-wpen></button></div>
     <div class="set" style="border:0;padding-bottom:0"><div><div class="t">쓰는 동안 스크롤 고정</div><div class="d">연습 중에는 손이 닿아도 화면이 움직이지 않습니다. 화면을 넘기려면 잠시 끄세요</div></div><button class="sw ${w.lockScroll?'on':''}" data-wlock></button></div>
   </div>
-  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${note?`${total}글자 × ${w.reps}번`:`${total}문제`})</button>
+  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${total}문제)</button>
   <div class="sub" style="text-align:center;margin-top:10px">손가락이나 펜으로 칸에 직접 씁니다 · 정답 보기 후 맞았는지 스스로 표시하면 틀린 글자가 복습 목록에 남습니다</div>`;
 }
 function startWrite(items,queue){
@@ -2054,13 +2044,13 @@ function renderWrite(){
   const dup=ko2jp?KANA_ALL.filter(y=>y.ko===it.x.ko&&y!==it.x):[];
   const hint=ko2jp?`${scriptName}로 쓰세요 <span class="sub">(${it.x.r})</span>${dup.length?` · ${GROUP_NAMES[it.x.g]} <span class="jp">${it.x.rowKey}</span>행`:''}`:`한글 발음을 쓰세요 <span class="sub">(${scriptName})</span>`;
   const shown=W.revealed||w.trace, showRef=W.revealed&&!w.trace; /* 정답 보기 → 옆 칸에 정답 표시, 따라 쓰기 → 칸 안에 연하게 */
-  const reps=w.mode==='note'?Math.min(10,Math.max(1,w.reps|0)):1, total=reps+(showRef?1:0);
+  const reps=1, total=reps+(showRef?1:0);
   const cols=total<=2?total:reps<=2?3:isPad()?(reps<=3?3:reps<=8?4:5):3;
   const ansHtml=shown?`정답: ${esc(answer)}${!ko2jp?` <span class="sub">(${it.x.r})</span>`:''}${dup.length?` <span class="sub">같은 발음: ${dup.map(y=>kanaChar(y,it.s)).join(', ')}</span>`:''}`:'';
   $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${reps>1?` · 노트 ${reps}번`:''}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
     <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
     <div class="wopts"><button class="chip ${w.penOnly?'on':''}" data-wpen title="손가락 터치 무시">✍️ 펜으로만</button><button class="chip ${w.lockScroll?'on':''}" data-wlock title="쓰는 동안 화면 고정">${w.lockScroll?'🔒':'🔓'} 스크롤 고정</button></div>
-    <div class="wcard"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div>${W.revealed?mnHtml(jp):''}</div>
+    <div class="wcard"><div class="wrow"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div>${picHtml(jp,{noGlyph:ko2jp&&!shown,noName:!ko2jp&&!shown})}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div></div>
     <div class="note c${cols}">${showRef?'<div class="ncell ref"><canvas class="refc"></canvas><span class="ni">정답</span></div>':''}${Array.from({length:reps},(_,i)=>`<div class="ncell"><canvas data-ci="${i}"></canvas>${reps>1?`<span class="ni">${i+1}</span>`:''}</div>`).join('')}</div>
     <div class="wtools"><button class="btn" data-wa="undo" title="되돌리기">↶ 취소</button><button class="btn ${W.tool==='eraser'?'primary':''}" data-wa="eraser" id="w-eraser">🧽 지우개</button><button class="btn" data-wa="speak">🔊</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
     <div class="epop" id="epop" hidden><div class="lbl">지우개 크기 · 칸 위를 문지르면 그 부분만 지워집니다</div>
@@ -2161,7 +2151,7 @@ function nextW(ok){
 }
 function finishWrite(){
   W.active=false; const n=W.queue.length, w=WS(), trace=w.trace;
-  addLog({k:'write',m:trace?'따라 쓰기':'쓰기 연습',x:`${rangeLabel()} · ${DIR_LABEL[w.dir]} · ${SCRIPT_LABEL[w.script]}${w.mode==='note'?` · 노트 ${w.reps}번`:''}${w.order==='shuffle'?' · 섞음':''}${W.retry?' · 틀린 것 다시':''}`,
+  addLog({k:'write',m:trace?'따라 쓰기':'쓰기 연습',x:`${rangeLabel()} · ${DIR_LABEL[w.dir]} · ${SCRIPT_LABEL[w.script]}${w.order==='shuffle'?' · 섞음':''}${W.retry?' · 틀린 것 다시':''}`,
     c:trace?null:W.ok,n,w:W.wrong.map(it=>kanaChar(it.x,it.s)+' '+it.x.ko),p:W.queue.map(it=>kanaChar(it.x,it.s))});
   const pct=n?Math.round(W.ok/n*100):0;
   $('#write-body').innerHTML=`<div class="card" style="text-align:center"><div class="sub">쓰기 연습 · ${rangeLabel()}</div>
@@ -2178,7 +2168,6 @@ $('#scr-write').addEventListener('click',e=>{
   if(e.target.closest('[data-wtrace]')){S.settings.write.trace=!S.settings.write.trace;save();renderWriteSetup();return}
   if(e.target.closest('[data-wpen]')){setWriteOpt('penOnly',!S.settings.write.penOnly);if(!W.active)renderWriteSetup();return}
   if(e.target.closest('[data-wlock]')){setWriteOpt('lockScroll',!S.settings.write.lockScroll);if(!W.active)renderWriteSetup();return}
-  const rep=e.target.closest('[data-wrep]'); if(rep){S.settings.write.reps=+rep.dataset.wrep;save();renderWriteSetup();return}
   const es=e.target.closest('[data-es]'); if(es){S.settings.write.eraser=es.dataset.es;save();$$('#esize button').forEach(x=>x.classList.toggle('on',x===es));return}
   const wr=e.target.closest('[data-wr]');
   if(wr){
@@ -2356,7 +2345,7 @@ function answer(i){
     fb.className='fb ok';fb.textContent='정답! ⭕';
   }else{
     Q.wrong.push(it);S.wrong[it.id]=(S.wrong[it.id]||0)+1;
-    fb.className='fb bad';fb.innerHTML='정답: '+esc(it.ans)+(it.type==='hira'||it.type==='kata'?mnHtml(it.q):'');
+    fb.className='fb bad';fb.innerHTML='정답: '+esc(it.ans)+(it.type==='hira'||it.type==='kata'?'<div>'+picHtml(it.q)+'</div>':'');
   }
   save();speak(it.speak);
   const nb=$('#q-next');nb.style.visibility='visible';nb.textContent=Q.i+1<Q.items.length?'다음 ▶':'결과 보기';
