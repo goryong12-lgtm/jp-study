@@ -150,6 +150,19 @@ h2:first-child{margin-top:0}
 .selbar span{flex:1;font-size:13px;font-weight:600}
 /* 쓰기 연습 */
 .wsetup .opt{margin-bottom:14px}
+/* 연습 범위 메뉴: 글자 종류를 누르면 범위 선택지가 옆에서 밀려 나옴 */
+.wslide{overflow:hidden}
+.ws-in{display:flex;width:200%;transition:transform .26s ease}
+.wslide.open .ws-in{transform:translateX(-50%)}
+.ws-p{flex:0 0 50%;width:50%;display:flex;flex-direction:column;gap:6px;padding:1px}
+.wsrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-size:15px;text-align:left;color:var(--text)}
+.wsrow.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.wsrow .ic{width:40px;text-align:center;font-size:18px;flex:0 0 auto}
+.wsrow .cur{font-size:13px}
+.wsrow .arr{color:var(--sub);font-size:20px;line-height:1}
+.wsrow.back{border:0;background:none;padding:6px 2px}
+[data-layout="pad"] .wsrow{font-size:18px;padding:14px 16px}
+[data-layout="pad"] .wsrow .ic{font-size:22px;width:52px}
 .wsetup .lbl{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:6px}
 .wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px 10px;text-align:center;margin-bottom:10px;box-shadow:var(--shadow)}
 .wcard .prompt{font-size:54px;font-weight:600;line-height:1.15}
@@ -2033,16 +2046,24 @@ const WS=()=>S.settings.write;
 const DIR_LABEL={ko2jp:'한글 → 일어',jp2ko:'일어 → 한글',mix:'섞어서'}, SCRIPT_LABEL={h:'히라가나',k:'가타카나',b:'히라+가타'};
 function rangeItems(){const r=W.range;if(r.type==='sel')return r.items;return r.g==='all'?KANA_ALL:KANA_ALL.filter(x=>x.g===r.g)}
 function rangeLabel(){const r=W.range;return r.type==='sel'?`고른 글자 ${r.items.length}개`:`${r.g==='all'?'전체':GROUP_NAMES[r.g]} ${rangeItems().length}개`}
+const WSCRIPTS=[['h','あ','히라가나'],['k','ア','가타카나'],['b','あア','둘 다']];
+function rangePane(sc){
+  const [,ic,l]=WSCRIPTS.find(x=>x[0]===sc), cur=WS().script===sc;
+  return `<button class="wsrow back" data-wback><span class="arr">‹</span><span class="ic jp">${ic}</span><span class="grow">${l}</span></button>
+    <div class="chips wrap" style="padding-bottom:0">${[['all','전체'],['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음']]
+      .map(([g,nm])=>`<button class="chip ${cur&&W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
+      <button class="chip ${cur&&W.range.type==='sel'?'on':''}" data-wr="pick">직접 선택</button></div>`;
+}
 function renderWriteSetup(){
   const w=WS(), n=rangeItems().length, total=n*(w.script==='b'?2:1);
   const seg=(key,opts)=>`<div class="seg" data-wseg="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${w[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
   $('#write-body').innerHTML=`<div class="card wsetup">
-    <div class="opt"><div class="lbl">연습 범위 · <b style="color:var(--text)">${rangeLabel()}</b></div>
-      <div class="chips wrap" style="padding-bottom:0">${[['all','전체'],['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음']]
-        .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
-        <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">직접 선택</button></div></div>
+    <div class="opt"><div class="lbl">연습 범위 · <b style="color:var(--text)">${SCRIPT_LABEL[w.script]} · ${rangeLabel()}</b></div>
+      <div class="wslide ${W.menu?'open':''}" id="wslide"><div class="ws-in">
+        <div class="ws-p">${WSCRIPTS.map(([v,ic,l])=>`<button class="wsrow ${w.script===v?'on':''}" data-wsc="${v}"><span class="ic jp">${ic}</span><span class="grow">${l}</span>${w.script===v?`<span class="cur">${W.range.type==='sel'?'직접 선택':W.range.g==='all'?'전체':GROUP_NAMES[W.range.g]}</span>`:''}<span class="arr">›</span></button>`).join('')}</div>
+        <div class="ws-p" id="ws-p2">${rangePane(W.menu||w.script)}</div>
+      </div></div></div>
     <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서'],['shuffle','섞어서']])}</div>
-    <div class="opt"><div class="lbl">글자</div>${seg('script',[['h','히라가나'],['k','가타카나'],['b','둘 다']])}</div>
     <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}</div>
     <div class="chips wrap" style="padding-bottom:0"><button class="chip ${w.trace?'on':''}" data-wtrace>보고 따라 쓰기</button><button class="chip ${w.penOnly?'on':''}" data-wpen>펜으로만 쓰기</button><button class="chip ${w.lockScroll?'on':''}" data-wlock>스크롤 고정</button></div>
   </div>
@@ -2190,11 +2211,16 @@ $('#scr-write').addEventListener('click',e=>{
   if(e.target.closest('[data-wpen]')){setWriteOpt('penOnly',!S.settings.write.penOnly);if(!W.active)renderWriteSetup();return}
   if(e.target.closest('[data-wlock]')){setWriteOpt('lockScroll',!S.settings.write.lockScroll);if(!W.active)renderWriteSetup();return}
   const es=e.target.closest('[data-es]'); if(es){S.settings.write.eraser=es.dataset.es;save();$$('#esize button').forEach(x=>x.classList.toggle('on',x===es));return}
+  const wsc=e.target.closest('[data-wsc]');
+  if(wsc){W.menu=wsc.dataset.wsc;$('#ws-p2').innerHTML=rangePane(W.menu);$('#wslide').classList.add('open');return}
+  if(e.target.closest('[data-wback]')){W.menu=null;$('#wslide').classList.remove('open');return}
   const wr=e.target.closest('[data-wr]');
   if(wr){
     const g=wr.dataset.wr;
-    if(g==='pick'){K.pick=true;show('kana');toast('글자를 고른 뒤 아래 "쓰기 연습" 버튼을 누르세요');return}
-    W.range={type:'g',g}; renderWriteSetup(); return;
+    S.settings.write.script=W.menu||S.settings.write.script;save();W.menu=null;
+    if(g==='pick'){K.script=S.settings.write.script;K.pic=false;K.pick=true;show('kana');toast('글자를 고른 뒤 아래 "쓰기 연습" 버튼을 누르세요');return}
+    W.range={type:'g',g}; $('#wslide').classList.remove('open');
+    setTimeout(()=>{if(cur==='write'&&!W.active)renderWriteSetup()},270); return;
   }
   const b=e.target.closest('[data-wa]'); if(!b)return; const a=b.dataset.wa;
   if(a==='start')startWrite();
