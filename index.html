@@ -101,6 +101,11 @@ h2:first-child{margin-top:0}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .quick .btn{width:100%;min-height:60px;flex-direction:column;gap:2px;font-size:15px}
 .quick .btn small{font-weight:500;font-size:12px;color:var(--sub)}
+.quick.q3{grid-template-columns:repeat(3,1fr)}
+.quick.q3 .btn{padding-left:4px;padding-right:4px}
+.quick .btn .qi{font-size:24px;line-height:1.1}
+.subnav{margin-bottom:12px}
+.subnav[hidden]{display:none}
 .hist{list-style:none;margin:0;padding:0}
 .hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .hist li:last-child{border-bottom:0}
@@ -418,27 +423,28 @@ select{font-family:var(--font-ko)}
 <div class="menu-bd" id="menu-bd"></div>
 <div class="menu" id="menu">
   <button data-scr="home" class="on"><span class="ic">🏠</span>홈</button>
-  <button data-scr="kana"><span class="ic jp">あ</span>문자</button>
-  <button data-scr="write"><span class="ic">✍️</span>쓰기 연습</button>
-  <button data-scr="vocab"><span class="ic">📖</span>단어 · 회화</button>
-  <button data-scr="quiz"><span class="ic">❓</span>퀴즈</button>
+  <button data-cat="kana"><span class="ic jp">あ</span>히라가나 · 가타카나</button>
+  <button data-cat="vocab"><span class="ic">📖</span>단어 · 회화</button>
   <button data-scr="log"><span class="ic">📋</span>학습 기록</button>
   <button data-scr="settings"><span class="ic">⚙️</span>설정</button>
 </div>
 <main>
+<div class="seg subnav" id="subnav" hidden></div>
 
 <!-- ───────── 홈 ───────── -->
 <section class="screen on" id="scr-home">
   <div class="tiles" id="home-tiles"></div>
-  <h2>바로 시작</h2>
-  <div class="quick">
-    <button class="btn" data-nav="write"><span>✍️ 쓰기 연습</span><small>한글 ↔ 가나 손글씨</small></button>
-    <button class="btn" data-nav="kana"><span>문자 표</span><small class="jp">あ・ア 청음·탁음·반탁음·요음</small></button>
-    <button class="btn" data-q="hira"><span>히라가나 퀴즈</span><small class="jp">あいうえお</small></button>
-    <button class="btn" data-q="kata"><span>가타카나 퀴즈</span><small class="jp">アイウエオ</small></button>
-    <button class="btn" data-nav="vocab"><span>단어 카드</span><small>플래시카드 학습</small></button>
-    <button class="btn" data-talk="1"><span>💬 회화 문장</span><small>질문 → 답, 상황별</small></button>
-    <button class="btn" data-q="vko"><span>단어 퀴즈</span><small>일본어 → 뜻</small></button>
+  <h2>히라가나 · 가타카나</h2>
+  <div class="quick q3">
+    <button class="btn" data-nav="kana"><span class="qi jp">あ</span><span>문자 표</span></button>
+    <button class="btn" data-nav="write"><span class="qi">✍️</span><span>쓰기 연습</span></button>
+    <button class="btn" data-quiz="kana"><span class="qi">❓</span><span>퀴즈</span></button>
+  </div>
+  <h2>단어 · 회화</h2>
+  <div class="quick q3">
+    <button class="btn" data-word="1"><span class="qi">📖</span><span>단어</span></button>
+    <button class="btn" data-talk="1"><span class="qi">💬</span><span>회화</span></button>
+    <button class="btn" data-quiz="vocab"><span class="qi">❓</span><span>퀴즈</span></button>
   </div>
   <div id="home-weak" style="margin-top:10px"></div>
   <div class="h2row"><h2>최근 기록</h2><button class="btn link" data-nav="log">전체 기록 보기 ›</button></div>
@@ -462,8 +468,8 @@ select{font-family:var(--font-ko)}
 <!-- ───────── 단어장 ───────── -->
 <section class="screen" id="scr-vocab">
   <div class="chips" id="v-chips"></div>
-  <div class="row" style="margin-bottom:10px">
-    <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button><button data-m="talk">회화</button></div>
+  <div class="row" id="v-row" style="margin-bottom:10px">
+    <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button></div>
     <button class="chip" id="v-unk">모르는 것만</button>
     <button class="chip" id="v-shf" title="섞기">🔀</button>
   </div>
@@ -1796,6 +1802,23 @@ function voiceInfo(){
 
 /* ════════════════ 화면 전환 + 뒤로가기(브라우저 히스토리 연동) ════════════════ */
 const TITLES={home:'일본어 공부',log:'학습 기록',kana:'문자 (かな)',write:'쓰기 연습',vocab:'단어장',quiz:'퀴즈',settings:'설정'};
+/* 큰 분류 2개: 히라가나·가타카나(문자 표·쓰기 연습·퀴즈) / 단어·회화(단어·회화·퀴즈). 분류 안에서는 위쪽 탭으로 이동 */
+const CATS2={kana:{title:'히라가나 · 가타카나',tabs:[['kana','문자 표'],['write','쓰기 연습'],['quiz','퀴즈']]},
+             vocab:{title:'단어 · 회화',tabs:[['word','단어'],['talk','회화'],['quiz','퀴즈']]}};
+const catOf=name=>name==='kana'||name==='write'?'kana':name==='vocab'?'vocab':name==='quiz'?Q.scope:null;
+function updateSubnav(){
+  const cat=catOf(cur), el=$('#subnav');
+  if(!cat||subOf(cur)==='run'){el.hidden=true;return}
+  const key=cur==='vocab'?(V.mode==='talk'?'talk':'word'):cur;
+  el.hidden=false;
+  el.innerHTML=CATS2[cat].tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===key?'on':''}">${l}</button>`).join('');
+}
+function goTab(cat,k,opt){
+  if(k==='quiz'){Q.scope=cat;Q.active=false;show('quiz',opt)}
+  else if(k==='word'){V.mode=V.wmode||'card';show('vocab',opt)}
+  else if(k==='talk'){V.mode='talk';show('vocab',opt)}
+  else show(k,opt);
+}
 let cur='home';
 const hstate=()=>{try{return history.state||null}catch(e){return null}};
 const subOf=name=>(name==='quiz'&&Q.active)||(name==='write'&&W.active)?'run':null;
@@ -1803,9 +1826,10 @@ function show(name,opt={}){
   if(!TITLES[name])name='home';
   cur=name;
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));
-  $$('#menu [data-scr]').forEach(b=>b.classList.toggle('on',b.dataset.scr===name));
+  const cat=catOf(name);
+  $$('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.cat?b.dataset.cat===cat:b.dataset.scr===name));
   menuOpen(false);
-  $('#title').textContent=TITLES[name];
+  $('#title').textContent=cat?CATS2[cat].title:TITLES[name];
   window.scrollTo(0,0);
   if(name==='home')renderHome();
   else if(name==='log')renderLog();
@@ -1824,7 +1848,7 @@ function show(name,opt={}){
 /* 퀴즈·쓰기 진행 상태를 히스토리에 한 단계 추가 → 뒤로가기로 메뉴/설정으로 복귀 */
 function pushRun(scr){const h=hstate();try{if(!(h&&h.scr===scr&&h.sub==='run'))history.pushState({scr,sub:'run'},'')}catch(e){} updateBack()}
 function leaveRun(scr,fallback){const h=hstate();if(h&&h.scr===scr&&h.sub==='run'&&!h.sheet)history.back();else fallback()}
-function updateBack(){const h=hstate();$('#back').classList.toggle('on',cur!=='home'||!!(h&&(h.sub||h.sheet)))}
+function updateBack(){updateSubnav();const h=hstate();$('#back').classList.toggle('on',cur!=='home'||!!(h&&(h.sub||h.sheet)))}
 $('#back').addEventListener('click',()=>{if(cur==='home'&&!(hstate()&&(hstate().sub||hstate().sheet)))return;history.back()});
 window.addEventListener('popstate',e=>{
   const st=e.state||{scr:'home'};
@@ -1838,11 +1862,14 @@ window.addEventListener('popstate',e=>{
 function menuOpen(o){$('#menu').classList.toggle('on',o);$('#menu-bd').classList.toggle('on',o);$('#menu-btn').classList.toggle('on',o)}
 $('#menu-btn').addEventListener('click',()=>menuOpen(!$('#menu').classList.contains('on')));
 $('#menu-bd').addEventListener('click',()=>menuOpen(false));
-$$('#menu [data-scr]').forEach(b=>b.addEventListener('click',()=>{menuOpen(false);show(b.dataset.scr)}));
+$$('#menu button').forEach(b=>b.addEventListener('click',()=>{menuOpen(false);show(b.dataset.cat||b.dataset.scr)}));
+$('#subnav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(catOf(cur),b.dataset.tab,{replace:true})});
 document.addEventListener('click',e=>{
   const n=e.target.closest('[data-nav]'); if(n){show(n.dataset.nav);return}
-  if(e.target.closest('[data-talk]')){V.mode='talk';show('vocab');return}
-  const q=e.target.closest('[data-q]'); if(q){if(cur!=='quiz')show('quiz');startQuiz(q.dataset.q)}
+  if(e.target.closest('[data-talk]')){goTab('vocab','talk');return}
+  if(e.target.closest('[data-word]')){goTab('vocab','word');return}
+  const qz=e.target.closest('[data-quiz]'); if(qz){goTab(qz.dataset.quiz,'quiz');return}
+  const q=e.target.closest('[data-q]'); if(q){const m=q.dataset.q;if(m==='hira'||m==='kata')Q.scope='kana';else if(m!=='weak')Q.scope='vocab';if(cur!=='quiz')show('quiz');startQuiz(m)}
 });
 
 /* 바텀시트 (뒤로가기로 닫힘) */
@@ -2211,7 +2238,7 @@ function renderVocab(){
   if(!V.list)rebuildVocab();
   $$('#v-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.mode));
   const talk=V.mode==='talk', front=S.settings.vocabFront||'jp', koFirst=front==='ko', showAll=front==='all';
-  $('#v-unk').style.display=talk?'none':''; $('#v-shf').style.display=talk?'none':''; $('#v-front').style.display=V.mode==='card'?'':'none';
+  $('#v-row').style.display=talk?'none':''; $('#v-front').style.display=V.mode==='card'?'':'none';
   if(talk){renderTalk();return}
   $('#v-chips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===V.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
   $('#v-unk').classList.toggle('on',V.unknownOnly); $('#v-shf').classList.toggle('on',V.shuffle);
@@ -2241,7 +2268,7 @@ function renderVocab(){
 $('#scr-vocab').addEventListener('click',e=>{
   const rb=e.target.closest('.rb[data-tk]'); if(rb){toggleGloss(rb);return}
   const chip=e.target.closest('[data-c]'); if(chip){if(V.mode==='talk'){D.cat=chip.dataset.c;D.open.clear();renderTalk()}else{V.cat=chip.dataset.c;rebuildVocab();renderVocab()}return}
-  const seg=e.target.closest('#v-seg button'); if(seg){V.mode=seg.dataset.m;renderVocab();return}
+  const seg=e.target.closest('#v-seg button'); if(seg){V.mode=V.wmode=seg.dataset.m;renderVocab();return}
   if(e.target.closest('[data-th]')){D.hideA=!D.hideA;D.open.clear();renderTalk();return}
   if(e.target.closest('[data-tg]')){D.showAll=!D.showAll;renderTalk();return}
   const spk=e.target.closest('[data-spk]'); if(spk){const [i,k]=spk.dataset.spk.split(':');const t=TALKS[+i];if(t)speak(t[k].jp,true);return}
@@ -2268,20 +2295,21 @@ function vocabAction(a){
 }
 
 /* ════════════════ 퀴즈 ════════════════ */
-const Q={active:false,mode:null,cat:'전체',items:[],i:0,correct:0,wrong:[],answered:false};
+const Q={active:false,scope:'kana',mode:null,cat:'전체',items:[],i:0,correct:0,wrong:[],answered:false};
 const MODE_LABEL={hira:'히라가나 읽기',kata:'가타카나 읽기',vko:'단어→뜻',vjp:'뜻→단어',weak:'틀린 문제 복습'};
 function renderQuizMenu(){
   Q.active=false;
   const weak=Object.keys(S.wrong).filter(k=>S.wrong[k]>0).length;
   $('#quiz-body').innerHTML=`<h2>퀴즈 선택 <span class="sub">(${S.settings.qn}문제 · 설정에서 변경)</span></h2>
-    <div class="modes">
+    ${Q.scope==='kana'?`<div class="modes">
       <button class="btn" data-q="hira"><span class="jp" style="font-size:24px">あ</span>히라가나 읽기</button>
       <button class="btn" data-q="kata"><span class="jp" style="font-size:24px">ア</span>가타카나 읽기</button>
+    </div>`:`<div class="modes">
       <button class="btn" data-q="vko">단어 → 뜻<small>일본어 보고 뜻 고르기</small></button>
       <button class="btn" data-q="vjp">뜻 → 단어<small>뜻 보고 일본어 고르기</small></button>
     </div>
     <h2>단어 퀴즈 범위</h2>
-    <div class="chips">${['전체',...CATS].map(c=>`<button class="chip ${c===Q.cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>
+    <div class="chips">${['전체',...CATS].map(c=>`<button class="chip ${c===Q.cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>`}
     ${weak?`<button class="btn block bad" style="margin-top:8px" data-q="weak">⚠️ 틀린 문제 복습 (${weak}개)</button>`:''}`;
   updateBack();
 }
