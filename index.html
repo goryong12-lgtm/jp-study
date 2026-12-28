@@ -1785,10 +1785,13 @@ let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
 
 /* 발음 (기기 내장 TTS, 오프라인 동작) */
-let jaVoice=null, lastUtter=null, voiceWarned=false;
+let jaVoice=null, jaVoices=[], lastUtter=null, voiceWarned=false;
+/* 일본어 음성이 여러 개면 품질 좋은 것(고품질·온라인·Google·Siri)을 먼저 고름. 설정에서 직접 고르면 그 음성을 씀 */
+const voiceScore=v=>(/enhanced|premium|natural|neural|고품질|향상|siri/i.test(v.name)?4:0)+(/google|online|network/i.test(v.name)?2:0)+(/^ja[-_]JP$/i.test(v.lang)?1:0)-(/compact|eloquence/i.test(v.name+' '+(v.voiceURI||''))?3:0);
 function pickVoice(){
   try{const vs=speechSynthesis.getVoices()||[];
-    jaVoice=vs.find(v=>/^ja/i.test(v.lang))||vs.find(v=>/ja[-_]?jp|japan|日本/i.test(v.lang+' '+v.name))||null;
+    jaVoices=vs.filter(v=>/^ja/i.test(v.lang)||/ja[-_]?jp|japan|日本/i.test(v.lang+' '+v.name)).sort((a,b)=>voiceScore(b)-voiceScore(a));
+    jaVoice=jaVoices.find(v=>v.name===S.settings.voice)||jaVoices[0]||null;
     return vs;}catch(e){return []}
 }
 if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
@@ -1798,7 +1801,7 @@ function speak(t,force){
   try{
     const vs=pickVoice();
     const u=new SpeechSynthesisUtterance(String(t));
-    u.lang='ja-JP';u.rate=0.9;u.pitch=1;u.volume=1;if(jaVoice)u.voice=jaVoice;
+    u.lang='ja-JP';u.rate=S.settings.rate||0.9;u.pitch=1;u.volume=1;if(jaVoice)u.voice=jaVoice;
     u.onerror=e=>{if(e.error&&e.error!=='interrupted'&&e.error!=='canceled')toast('음성 오류: '+e.error)};
     lastUtter=u; /* iOS에서 재생 중 객체가 사라지는 문제 방지 */
     const go=()=>{try{speechSynthesis.resume()}catch(_){}speechSynthesis.speak(u)};
@@ -1807,6 +1810,8 @@ function speak(t,force){
     if(force&&!jaVoice&&!voiceWarned){voiceWarned=true;toast(vs.length?'일본어 음성이 없을 수 있습니다 · 설정 → 음성 확인':'기기 음성 목록을 불러오는 중입니다 · 다시 눌러 보세요')}
   }catch(e){toast('음성 재생에 실패했습니다')}
 }
+/* 글자 하나를 읽을 때: 히라가나 は·へ를 조사(와·에)로 읽지 않도록 가타카나로 바꿔서 읽힘 */
+function speakKana(ch,force){speak(toKata(ch),force)}
 function voiceInfo(){
   if(!('speechSynthesis' in window))return '이 브라우저는 음성 합성을 지원하지 않음';
   const vs=pickVoice();
@@ -2033,9 +2038,9 @@ function openKana(h,s){
   openSheet(`<div class="hero"><div class="huge jp">${ch}</div>${picHtml(ch)}${both?picHtml(alt):''}</div><div class="ro">${k.ko} <span class="sub" style="font-size:16px">${k.r}</span></div>
     <div class="alt">${kata?'히라가나':'가타카나'}: <span class="jp" style="font-size:20px">${alt}</span> · ${GROUP_NAMES[k.g]} <span class="jp">${k.rowKey}</span>행</div>
     <div class="acts"><button class="btn primary" id="sh-speak">🔊 듣기</button><button class="btn" id="sh-write">✍️ 쓰기</button><button class="btn" id="sh-close">닫기</button></div>`);
-  $('#sh-speak').onclick=()=>speak(ch,true); $('#sh-close').onclick=closeSheet;
+  $('#sh-speak').onclick=()=>speakKana(ch,true); $('#sh-close').onclick=closeSheet;
   $('#sh-write').onclick=()=>{hideSheet();W.range={type:'sel',items:[k]};W.active=false;show('write',{replace:true})};
-  speak(ch);
+  speakKana(ch);
 }
 
 /* ════════════════ 쓰기 연습 ════════════════ */
@@ -2228,8 +2233,8 @@ $('#scr-write').addEventListener('click',e=>{
   else if(a==='eraser'){if(W.tool!=='eraser'){setTool('eraser');toast('지우개: 칸 위를 문지르세요 · 한 번 더 누르면 크기 조절')}else{const p=$('#epop');p.hidden=!p.hidden}}
   else if(a==='pen')setTool('pen');
   else if(a==='clear'){W.cells.forEach(c=>{if(c.strokes.length){c.undo.push(c.strokes.slice());c.strokes=[]}c.cur=null;drawCell(c)});$('#epop').hidden=true;toast('모든 칸을 지웠습니다 (되돌리기 가능)')}
-  else if(a==='speak'){const it=W.queue[W.i];if(it)speak(kanaChar(it.x,it.s),true)}
-  else if(a==='reveal'){const keep=W.cells.map(c=>({s:c.strokes,u:c.undo}));W.revealed=true;renderWrite();W.cells.forEach((c,i)=>{if(keep[i]){c.strokes=keep[i].s;c.undo=keep[i].u}drawCell(c)});const it=W.queue[W.i];speak(kanaChar(it.x,it.s))}
+  else if(a==='speak'){const it=W.queue[W.i];if(it)speakKana(kanaChar(it.x,it.s),true)}
+  else if(a==='reveal'){const keep=W.cells.map(c=>({s:c.strokes,u:c.undo}));W.revealed=true;renderWrite();W.cells.forEach((c,i)=>{if(keep[i]){c.strokes=keep[i].s;c.undo=keep[i].u}drawCell(c)});const it=W.queue[W.i];speakKana(kanaChar(it.x,it.s))}
   else if(a==='skip'||a==='next')nextW(null);
   else if(a==='good')nextW(true);
   else if(a==='bad')nextW(false);
@@ -2395,7 +2400,7 @@ function answer(i){
     Q.wrong.push(it);S.wrong[it.id]=(S.wrong[it.id]||0)+1;
     fb.className='fb bad';fb.innerHTML='정답: '+esc(it.ans)+(it.type==='hira'||it.type==='kata'?'<div>'+picHtml(it.q)+'</div>':'');
   }
-  save();speak(it.speak);
+  save();if(it.type==='hira'||it.type==='kata')speakKana(it.speak);else speak(it.speak);
   const nb=$('#q-next');nb.style.visibility='visible';nb.textContent=Q.i+1<Q.items.length?'다음 ▶':'결과 보기';
   if(ok)setTimeout(()=>{if(Q.active&&Q.answered&&Q.items[Q.i]===it)nextQ()},900);
 }
@@ -2434,6 +2439,9 @@ function renderSettings(){
         <div class="seg" id="set-layout">${[['auto','자동'],['phone','휴대폰'],['pad','패드']].map(([v,l])=>`<button data-l="${v}" class="${(S.settings.layout||'auto')===v?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="set"><div><div class="t">발음 듣기 (TTS)</div></div><button class="sw ${S.settings.tts?'on':''}" data-s="tts"></button></div>
       <div class="set"><div><div class="t">음성 확인</div><div class="d" id="voice-info">${esc(voiceInfo())}</div></div><button class="btn sm" data-s="test">🔊 테스트</button></div>
+      ${jaVoices.length>1?`<div class="set"><div><div class="t">음성 고르기</div></div><select id="set-voice" style="max-width:60%">${jaVoices.map(v=>`<option value="${esc(v.name)}" ${jaVoice===v?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>`:''}
+      <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">읽는 속도</div></div>
+        <div class="seg" id="set-rate">${[[0.6,'느리게'],[0.9,'보통'],[1.1,'빠르게']].map(([v,l])=>`<button data-r="${v}" class="${(S.settings.rate||0.9)===v?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="set" style="display:block"><div class="d">소리가 안 나면: ① 기기 볼륨·무음 스위치 확인 ② 일본어 음성 설치 — Android: 설정 → 일반/시스템 → 텍스트 음성 변환 → Google 음성 서비스 → 언어 설치에서 日本語 · iPad/iPhone: 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 일본어 다운로드 ③ 설치 후 앱을 완전히 닫았다가 다시 열기</div></div>
       <div class="set"><div><div class="t">퀴즈 문제 수</div></div><select id="set-qn">${[5,10,15,20].map(n=>`<option value="${n}" ${S.settings.qn===n?'selected':''}>${n}문제</option>`).join('')}</select></div>
     </div>
@@ -2442,11 +2450,13 @@ function renderSettings(){
       <div class="set"><div><div class="t">데이터 초기화</div></div><button class="btn sm bad" data-s="reset">초기화</button></div>
     </div>
     <div class="sub" style="text-align:center;margin-top:16px">단어 ${WORDS.length}개 · 문자 ${KANA_ALL.length}개<br>학습 기록은 이 기기의 브라우저에만 저장됩니다</div>`;
+  const sv=$('#set-voice'); if(sv)sv.addEventListener('change',e=>{S.settings.voice=e.target.value;save();pickVoice();speak('こんにちは、ありがとうございます',true);$('#voice-info').textContent=voiceInfo()});
   $('#set-qn').addEventListener('change',e=>{S.settings.qn=+e.target.value;save();toast(S.settings.qn+'문제로 설정')});
 }
 $('#scr-settings').addEventListener('click',e=>{
   const tb=e.target.closest('#set-theme button'); if(tb){S.settings.theme=tb.dataset.t;save();applyTheme();$$('#set-theme button').forEach(x=>x.classList.toggle('on',x===tb));return}
   const lb=e.target.closest('#set-layout button'); if(lb){S.settings.layout=lb.dataset.l;save();applyLayout();renderSettings();return}
+  const rb=e.target.closest('#set-rate button'); if(rb){S.settings.rate=+rb.dataset.r;save();$$('#set-rate button').forEach(x=>x.classList.toggle('on',x===rb));speak('こんにちは、ありがとうございます',true);return}
   const b=e.target.closest('[data-s]'); if(!b)return; const s=b.dataset.s;
   if(s==='tts'){S.settings.tts=!S.settings.tts;save();b.classList.toggle('on',S.settings.tts)}
   else if(s==='test'){voiceWarned=true;speak('こんにちは、日本語の音声テストです',true);const vi=$('#voice-info');if(vi)vi.textContent=voiceInfo();toast(jaVoice?'재생 중: '+jaVoice.name:'일본어 음성이 없습니다. 아래 안내대로 설치해 주세요')}
