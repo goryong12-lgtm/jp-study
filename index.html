@@ -2038,9 +2038,9 @@ function renderWriteSetup(){
   const seg=(key,opts)=>`<div class="seg" data-wseg="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${w[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
   $('#write-body').innerHTML=`<div class="card wsetup">
     <div class="opt"><div class="lbl">연습 범위 · <b style="color:var(--text)">${rangeLabel()}</b></div>
-      <div class="chips wrap" style="padding-bottom:0">${[['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음'],['all','전체']]
+      <div class="chips wrap" style="padding-bottom:0">${[['all','전체'],['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음']]
         .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
-        <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">표에서 직접 고르기…</button></div></div>
+        <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">직접 선택</button></div></div>
     <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서'],['shuffle','섞어서']])}</div>
     <div class="opt"><div class="lbl">글자</div>${seg('script',[['h','히라가나'],['k','가타카나'],['b','둘 다']])}</div>
     <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}</div>
