@@ -458,7 +458,7 @@ select{font-family:var(--font-ko)}
 <section class="screen" id="scr-kana">
   <div class="seg" id="kana-seg"><button data-k="h" class="on">히라가나</button><button data-k="k">가타카나</button><button data-k="b">둘 다</button></div>
   <div class="chips" id="kana-chips" style="margin-top:8px"></div>
-  <div class="row" style="margin:0 0 8px"><p class="sub grow" id="kana-hint" style="margin:0"></p><button class="chip" id="kana-pic">🖼 그림으로 외우기</button><button class="chip" id="kana-pick">✍️ 글자 고르기</button></div>
+  <div class="row" style="margin:0 0 8px"><span class="grow"></span><button class="chip" id="kana-pic">🖼 그림으로 외우기</button><button class="chip" id="kana-pick">✍️ 글자 고르기</button></div>
   <div id="kana-body"></div>
 </section>
 
@@ -1918,7 +1918,7 @@ function renderLog(){
       <div class="tile"><div class="v">${streak}</div><div class="l">연속 일수</div></div>
       <div class="tile"><div class="v">${weekN}</div><div class="l">최근 7일</div></div>
       <div class="tile"><div class="v">${totalN}</div><div class="l">누적 문제</div></div></div>
-    ${weak.length?`<h2>자주 틀리는 것 <span class="sub">(틀린 횟수, 맞히면 줄어듭니다)</span></h2><div class="card"><div class="wrongs">${weak.map(x=>`<span class="chip"><span class="jp">${esc(x.t)}</span><span class="sub">×${x.v}</span></span>`).join('')}</div>
+    ${weak.length?`<h2>자주 틀리는 것</h2><div class="card"><div class="wrongs">${weak.map(x=>`<span class="chip"><span class="jp">${esc(x.t)}</span><span class="sub">×${x.v}</span></span>`).join('')}</div>
       <button class="btn block bad sm" style="margin-top:12px" data-q="weak">⚠️ 틀린 문제 복습</button></div>`:''}
     <div class="chips" style="margin-top:6px">${[['all','전체'],['write','✍️ 쓰기 연습'],['quiz','❓ 퀴즈']].map(([k,n])=>`<button class="chip ${L.filter===k?'on':''}" data-lf="${k}">${n}</button>`).join('')}</div>
     ${dayKeys.length?dayKeys.map(dk=>{const es=groups[dk];const n=es.reduce((a,e)=>a+e.n,0);
@@ -1967,7 +1967,6 @@ function renderKana(){
     .map(([k,n])=>`<button class="chip ${K.group===k?'on':''}" data-g="${k}">${n}</button>`).join('');
   const pick=$('#kana-pick'); pick.classList.toggle('on',K.pick); pick.textContent=K.pick?'✓ 고르기 끝':'✍️ 글자 고르기';
   const pic=$('#kana-pic'); pic.classList.toggle('on',K.pic); pic.textContent=K.pic?'✓ 그림 보는 중':'🖼 그림으로 외우기';
-  $('#kana-hint').textContent=K.pick?'연습할 글자를 누르세요. 행 이름을 누르면 그 행 전체가 선택됩니다':K.pic?'그림 위에 겹친 글자 모양을 떠올려 보세요':'글자를 누르면 발음과 그림이 나옵니다';
   const scripts=K.script==='b'?['h','k']:[K.script];
   if(K.pic)$('#kana-body').innerHTML=KANA_GROUPS.filter(g=>K.group==='all'||g.key===K.group).map(g=>
     `<h2>${g.name}</h2><div class="plist">`+g.rows.flatMap(r=>r.filter(Boolean).flatMap(c=>scripts.map(s=>picCard(KANA_BY_H[c[0]],s)))).join('')+'</div>').join('');
@@ -2042,16 +2041,12 @@ function renderWriteSetup(){
       <div class="chips wrap" style="padding-bottom:0">${[['sei','청음'],['daku','탁음'],['han','반탁음'],['yo','요음'],['all','전체']]
         .map(([g,nm])=>`<button class="chip ${W.range.type==='g'&&W.range.g===g?'on':''}" data-wr="${g}">${nm}</button>`).join('')}
         <button class="chip ${W.range.type==='sel'?'on':''}" data-wr="pick">표에서 직접 고르기…</button></div></div>
-    <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서 (あ い う え お)'],['shuffle','섞어서']])}</div>
+    <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서'],['shuffle','섞어서']])}</div>
     <div class="opt"><div class="lbl">글자</div>${seg('script',[['h','히라가나'],['k','가타카나'],['b','둘 다']])}</div>
-    <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}
-      <div class="sub" style="margin-top:6px">${w.dir==='ko2jp'?'한글 발음(아)을 보고 가나(あ)를 씁니다':w.dir==='jp2ko'?'가나(あ)를 보고 한글 발음(아)을 씁니다':'두 방향이 무작위로 섞여 나옵니다'}</div></div>
-    <div class="set" style="border:0;padding:4px 0 0"><div><div class="t">보고 따라 쓰기</div><div class="d">정답 글자를 처음부터 연하게 보여줍니다 (채점 없음)</div></div><button class="sw ${w.trace?'on':''}" data-wtrace></button></div>
-    <div class="set"><div><div class="t">펜으로만 쓰기</div><div class="d">Apple Pencil·S펜만 인식하고 손가락 터치는 무시합니다 (손바닥이 닿아도 선이 생기지 않음)</div></div><button class="sw ${w.penOnly?'on':''}" data-wpen></button></div>
-    <div class="set" style="border:0;padding-bottom:0"><div><div class="t">쓰는 동안 스크롤 고정</div><div class="d">연습 중에는 손이 닿아도 화면이 움직이지 않습니다. 화면을 넘기려면 잠시 끄세요</div></div><button class="sw ${w.lockScroll?'on':''}" data-wlock></button></div>
+    <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}</div>
+    <div class="chips wrap" style="padding-bottom:0"><button class="chip ${w.trace?'on':''}" data-wtrace>보고 따라 쓰기</button><button class="chip ${w.penOnly?'on':''}" data-wpen>펜으로만 쓰기</button><button class="chip ${w.lockScroll?'on':''}" data-wlock>스크롤 고정</button></div>
   </div>
-  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${total}문제)</button>
-  <div class="sub" style="text-align:center;margin-top:10px">손가락이나 펜으로 칸에 직접 씁니다 · 정답 보기 후 맞았는지 스스로 표시하면 틀린 글자가 복습 목록에 남습니다</div>`;
+  <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${total}문제)</button>`;
 }
 function startWrite(items,queue){
   const w=WS(); let q=queue;
@@ -2185,8 +2180,7 @@ function finishWrite(){
       ${trace?`<div class="score">${n}<span class="sub" style="font-size:22px">글자</span></div><div style="font-weight:600">따라 쓰기 완료 ✍️</div>`
              :`<div class="score">${W.ok}<span class="sub" style="font-size:22px">/${n}</span></div><div style="font-weight:600">${pct>=90?'훌륭해요! 🎉':pct>=70?'잘했어요! 👍':'조금 더 연습해요 💪'}</div>`}</div>
     ${W.wrong.length?`<h2>틀린 글자</h2><div class="card"><div class="wrongs">${W.wrong.map(it=>`<span class="chip"><span class="jp">${kanaChar(it.x,it.s)}</span><span class="sub">${it.x.ko}</span></span>`).join('')}</div></div>`:''}
-    <div class="row" style="margin-top:14px">${W.wrong.length?'<button class="btn grow bad" data-wa="retry">틀린 것만 다시</button>':''}<button class="btn grow" data-wa="again">한 번 더</button><button class="btn grow primary" data-wa="setup">범위·옵션</button></div>
-    <div class="sub" style="text-align:center;margin-top:10px">기록은 홈 → 학습 기록에서 볼 수 있습니다</div>`;
+    <div class="row" style="margin-top:14px">${W.wrong.length?'<button class="btn grow bad" data-wa="retry">틀린 것만 다시</button>':''}<button class="btn grow" data-wa="again">한 번 더</button><button class="btn grow primary" data-wa="setup">범위·옵션</button></div>`;
   updateBack(); applyLock();
 }
 $('#scr-write').addEventListener('click',e=>{
@@ -2246,7 +2240,7 @@ function renderVocab(){
   const body=$('#v-body');
   if(!V.list.length){body.innerHTML='<div class="empty">표시할 단어가 없습니다 🎉<br><span class="sub">분류나 필터를 바꿔 보세요</span></div>';return}
   if(V.mode==='list'){
-    body.innerHTML=`<div class="sub" style="margin-bottom:8px">${V.list.length}개 · 단어를 누르면 발음, 오른쪽 ○를 누르면 외움 표시</div><ul class="vl">`+
+    body.innerHTML=`<div class="sub" style="margin-bottom:8px">${V.list.length}개</div><ul class="vl">`+
       V.list.map(w=>`<li data-id="${esc(w.id)}"><div class="grow" style="min-width:0"><div class="w jp">${esc(w.jp)}</div><div class="k">${w.kana!==w.jp?rubyHtml(w.kana,w.yomi):`<span class="yomi">${esc(w.yomi)}</span>`}</div>${w.ex?`<div class="exl"><div class="jp">${esc(w.ex.jp)}</div><div class="exr">${rubyHtml(w.ex.kana,w.ex.yomi)}</div><div class="sub">${esc(w.ex.ko)}</div></div>`:''}</div><div class="m">${esc(w.ko)}</div><button class="chk ${S.known[w.id]?'on':''}" data-chk="${esc(w.id)}">✓</button></li>`).join('')+'</ul>';
     return;
   }
@@ -2300,13 +2294,13 @@ const MODE_LABEL={hira:'히라가나 읽기',kata:'가타카나 읽기',vko:'단
 function renderQuizMenu(){
   Q.active=false;
   const weak=Object.keys(S.wrong).filter(k=>S.wrong[k]>0).length;
-  $('#quiz-body').innerHTML=`<h2>퀴즈 선택 <span class="sub">(${S.settings.qn}문제 · 설정에서 변경)</span></h2>
+  $('#quiz-body').innerHTML=`<h2>퀴즈 선택</h2>
     ${Q.scope==='kana'?`<div class="modes">
       <button class="btn" data-q="hira"><span class="jp" style="font-size:24px">あ</span>히라가나 읽기</button>
       <button class="btn" data-q="kata"><span class="jp" style="font-size:24px">ア</span>가타카나 읽기</button>
     </div>`:`<div class="modes">
-      <button class="btn" data-q="vko">단어 → 뜻<small>일본어 보고 뜻 고르기</small></button>
-      <button class="btn" data-q="vjp">뜻 → 단어<small>뜻 보고 일본어 고르기</small></button>
+      <button class="btn" data-q="vko">단어 → 뜻</button>
+      <button class="btn" data-q="vjp">뜻 → 단어</button>
     </div>
     <h2>단어 퀴즈 범위</h2>
     <div class="chips">${['전체',...CATS].map(c=>`<button class="chip ${c===Q.cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>`}
@@ -2388,8 +2382,7 @@ function finishQuiz(){
       <div class="score">${Q.correct}<span class="sub" style="font-size:22px">/${n}</span></div>
       <div style="font-weight:600">${pct>=90?'훌륭해요! 🎉':pct>=70?'잘했어요! 👍':'복습이 필요해요 💪'}</div></div>
     ${Q.wrong.length?`<h2>틀린 문제</h2><ul class="vl">${Q.wrong.map(w=>`<li><div class="w jp">${esc(w.q)}</div><div class="m">${esc(w.ans)}</div></li>`).join('')}</ul>`:''}
-    <div class="row" style="margin-top:14px">${Q.wrong.length?'<button class="btn grow bad" data-qa="retry">틀린 문제 다시</button>':''}<button class="btn grow primary" data-qa="menu">새 퀴즈</button></div>
-    <div class="sub" style="text-align:center;margin-top:10px">기록은 홈 → 학습 기록에서 볼 수 있습니다</div>`;
+    <div class="row" style="margin-top:14px">${Q.wrong.length?'<button class="btn grow bad" data-qa="retry">틀린 문제 다시</button>':''}<button class="btn grow primary" data-qa="menu">새 퀴즈</button></div>`;
   updateBack();
 }
 function retryWrong(){
@@ -2409,18 +2402,18 @@ $('#scr-quiz').addEventListener('click',e=>{
 function renderSettings(){
   $('#set-body').innerHTML=`
     <div class="card">
-      <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 색상</div><div class="d">시스템은 휴대폰의 다크 모드 설정을 따릅니다</div></div>
+      <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 색상</div></div>
         <div class="seg" id="set-theme">${[['system','시스템'],['light','화이트'],['dark','블랙']].map(([v,l])=>`<button data-t="${v}" class="${(S.settings.theme||'system')===v?'on':''}">${l}</button>`).join('')}</div></div>
-      <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 크기</div><div class="d">자동은 화면 폭이 넓으면(패드) 글자와 칸을 크게 보여줍니다 · 현재: ${isPad()?'패드':'휴대폰'} 배치</div></div>
+      <div class="set" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t">화면 크기</div></div>
         <div class="seg" id="set-layout">${[['auto','자동'],['phone','휴대폰'],['pad','패드']].map(([v,l])=>`<button data-l="${v}" class="${(S.settings.layout||'auto')===v?'on':''}">${l}</button>`).join('')}</div></div>
-      <div class="set"><div><div class="t">발음 듣기 (TTS)</div><div class="d">기기에 내장된 일본어 음성을 사용합니다</div></div><button class="sw ${S.settings.tts?'on':''}" data-s="tts"></button></div>
+      <div class="set"><div><div class="t">발음 듣기 (TTS)</div></div><button class="sw ${S.settings.tts?'on':''}" data-s="tts"></button></div>
       <div class="set"><div><div class="t">음성 확인</div><div class="d" id="voice-info">${esc(voiceInfo())}</div></div><button class="btn sm" data-s="test">🔊 테스트</button></div>
       <div class="set" style="display:block"><div class="d">소리가 안 나면: ① 기기 볼륨·무음 스위치 확인 ② 일본어 음성 설치 — Android: 설정 → 일반/시스템 → 텍스트 음성 변환 → Google 음성 서비스 → 언어 설치에서 日本語 · iPad/iPhone: 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 일본어 다운로드 ③ 설치 후 앱을 완전히 닫았다가 다시 열기</div></div>
       <div class="set"><div><div class="t">퀴즈 문제 수</div></div><select id="set-qn">${[5,10,15,20].map(n=>`<option value="${n}" ${S.settings.qn===n?'selected':''}>${n}문제</option>`).join('')}</select></div>
     </div>
     <div class="card">
       <div class="set"><div><div class="t">학습 데이터</div><div class="d">외운 단어 ${Object.keys(S.known).length}개 · 틀린 항목 ${Object.keys(S.wrong).length}개 · 학습 기록 ${S.log.length}회</div></div><button class="btn sm" data-nav="log">기록 보기</button></div>
-      <div class="set"><div><div class="t">데이터 초기화</div><div class="d">학습 기록을 모두 삭제합니다</div></div><button class="btn sm bad" data-s="reset">초기화</button></div>
+      <div class="set"><div><div class="t">데이터 초기화</div></div><button class="btn sm bad" data-s="reset">초기화</button></div>
     </div>
     <div class="sub" style="text-align:center;margin-top:16px">단어 ${WORDS.length}개 · 문자 ${KANA_ALL.length}개<br>학습 기록은 이 기기의 브라우저에만 저장됩니다</div>`;
   $('#set-qn').addEventListener('change',e=>{S.settings.qn=+e.target.value;save();toast(S.settings.qn+'문제로 설정')});
