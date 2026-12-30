@@ -1956,8 +1956,11 @@ function renderKana(){
   const pick=$('#kana-pick'); pick.classList.toggle('on',K.pick); pick.textContent=K.pick?'✓ 고르기 끝':'✍️ 글자 고르기';
   const pic=$('#kana-pic'); pic.classList.toggle('on',K.pic); pic.textContent=K.pic?'✓ 그림 보는 중':'🖼 그림으로 외우기';
   const scripts=K.script==='b'?['h','k']:[K.script];
-  if(K.pic)$('#kana-body').innerHTML=KANA_GROUPS.filter(g=>K.group==='all'||g.key===K.group).map(g=>
-    `<h2>${g.name}</h2><div class="plist">`+g.rows.flatMap(r=>r.filter(Boolean).flatMap(c=>scripts.map(s=>picCard(KANA_BY_H[c[0]],s)))).join('')+'</div>').join('');
+  $('#kana-chips').style.display=K.pic?'none':'';
+  /* 그림 보기: 청음만, 같은 행(あ행·か행…)끼리 묶어서 표시 */
+  if(K.pic)$('#kana-body').innerHTML=KANA_GROUPS[0].rows.map(r=>{
+    const first=r.find(Boolean)[0];
+    return `<h2 class="jp">${K.script==='k'?toKata(first):first}행</h2><div class="plist">`+r.filter(Boolean).flatMap(c=>scripts.map(s=>picCard(KANA_BY_H[c[0]],s))).join('')+'</div>'}).join('');
   else $('#kana-body').innerHTML=KANA_GROUPS.filter(g=>K.group==='all'||g.key===K.group).map(g=>
     `<h2>${g.name}</h2><div class="kgrid ${g.cols===3?'c3':''}">`+
     g.rows.map(r=>{
