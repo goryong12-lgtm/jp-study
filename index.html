@@ -320,11 +320,12 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 .pic-g{font-size:calc(var(--s)*.8);font-weight:500;color:rgba(17,24,39,.7);text-shadow:0 0 2px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.8)}
 .pic.two .pic-g{font-size:calc(var(--s)*.46)}
 .pic-n{font-size:13px;font-weight:700;color:var(--text);line-height:1.2;text-align:center}
-.plist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pcard{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 8px;color:inherit;font:inherit;user-select:none;-webkit-user-select:none}
+.plist{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 2px 5px;min-width:0;color:inherit;font:inherit;user-select:none;-webkit-user-select:none}
 .pcard:active{background:var(--accent-soft)}
-.pcard .picw{--s:88px}
-.pcard .pk{font-size:12px;color:var(--sub)}
+.pcard .picw{--s:min(88px,calc((100vw - 52px)/5 - 10px));gap:3px}
+.pcard .pic-n{font-size:11px;letter-spacing:-.4px;word-break:keep-all}
+.pcard .pk{font-size:11px;color:var(--sub)}
 .sheet .hero{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
 .sheet .picw{--s:124px}
 .sheet .pic-n{font-size:16px}
@@ -333,6 +334,8 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 .wcard .picw{--s:84px}
 [data-layout="pad"] .plist{grid-template-columns:repeat(5,1fr);gap:10px}
 [data-layout="pad"] .pcard .picw{--s:112px}
+[data-layout="pad"] .pcard{padding:10px 4px 8px}
+[data-layout="pad"] .pcard .pic-n{font-size:16px;letter-spacing:0}
 [data-layout="pad"] .pic-n{font-size:16px}
 [data-layout="pad"] .pcard .pk{font-size:14px}
 [data-layout="pad"] .sheet .picw{--s:170px}
@@ -1960,7 +1963,7 @@ function renderKana(){
   /* 그림 보기: 청음만, 같은 행(あ행·か행…)끼리 묶어서 표시 */
   if(K.pic)$('#kana-body').innerHTML=KANA_GROUPS[0].rows.map(r=>{
     const first=r.find(Boolean)[0];
-    return `<h2 class="jp">${K.script==='k'?toKata(first):first}행</h2><div class="plist">`+r.filter(Boolean).flatMap(c=>scripts.map(s=>picCard(KANA_BY_H[c[0]],s))).join('')+'</div>'}).join('');
+    return `<h2 class="jp">${K.script==='k'?toKata(first):first}행</h2><div class="plist">`+scripts.flatMap(s=>r.filter(Boolean).map(c=>picCard(KANA_BY_H[c[0]],s))).join('')+'</div>'}).join('');
   else $('#kana-body').innerHTML=KANA_GROUPS.filter(g=>K.group==='all'||g.key===K.group).map(g=>
     `<h2>${g.name}</h2><div class="kgrid ${g.cols===3?'c3':''}">`+
     g.rows.map(r=>{
