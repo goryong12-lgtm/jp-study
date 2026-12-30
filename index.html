@@ -2629,7 +2629,8 @@ function renderQuizMenu(){
       <button class="btn" data-q="vjp">뜻 → 단어</button>
     </div>
     <h2>단어 퀴즈 범위</h2>
-    <button class="catbtn" data-qcat>${catBtnHtml(Q.cat,wordCount(Q.cat))}</button>`}
+    <button class="catbtn" data-qcat>${catBtnHtml(Q.cat,wordCount(Q.cat))}</button>
+    <div class="seg tog"><button data-qunk class="${Q.unknownOnly?'on':''}">모르는 것만 · ${WORDS.filter(w=>(Q.cat==='전체'||w.cat===Q.cat)&&!S.known[w.id]).length}개</button></div>`}
     ${weak?`<button class="btn block bad" style="margin-top:8px" data-q="weak">⚠️ 틀린 문제 복습 (${weak}개)</button>`:''}`;
   updateBack();
 }
@@ -2661,7 +2662,9 @@ function startQuiz(mode){
     items=shuffle(KANA_ALL).slice(0,qn).map(x=>makeQuestion(x,mode,KANA_ALL));
   }else if(mode==='vko'||mode==='vjp'){
     const pool=Q.cat==='전체'?WORDS:WORDS.filter(w=>w.cat===Q.cat);
-    items=shuffle(pool).slice(0,qn).map(x=>makeQuestion(x,mode,pool));
+    const src=Q.unknownOnly?pool.filter(w=>!S.known[w.id]):pool; /* 모르는 것만: '알아요' 표시 안 한 단어만 출제 (보기는 분류 전체에서) */
+    if(!src.length){toast('모르는 단어가 없습니다');return}
+    items=shuffle(src).slice(0,qn).map(x=>makeQuestion(x,mode,pool));
   }else if(mode==='weak'){
     const objs=Object.keys(S.wrong).filter(k=>S.wrong[k]>0)
       .map(id=>id.startsWith('k:')?KANA_ALL.find(x=>x.id===id):WORDS.find(x=>x.id===id)).filter(Boolean);
@@ -2721,6 +2724,7 @@ $('#scr-quiz').addEventListener('click',e=>{
   const ch=e.target.closest('[data-ch]'); if(ch){if(Q.active&&!Q.answered)answer(+ch.dataset.ch);return}
   const qa=e.target.closest('[data-qa]');
   if(qa){const a=qa.dataset.qa;if(a==='next')nextQ();else if(a==='quit'||a==='menu')leaveRun('quiz',()=>{Q.active=false;renderQuizMenu()});else if(a==='retry')retryWrong();return}
+  if(e.target.closest('[data-qunk]')){Q.unknownOnly=!Q.unknownOnly;renderQuizMenu();return}
   if(e.target.closest('[data-qcat]')){openCatSheet(catGroups(),Q.cat,wordCount,c=>{Q.cat=c;renderQuizMenu()});return}
 });
 
