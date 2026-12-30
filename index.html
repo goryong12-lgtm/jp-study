@@ -270,15 +270,25 @@ body.fit .bar{margin-bottom:8px}
 .fc .st{position:absolute;top:12px;right:14px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:700}
 .fc .hint{position:absolute;bottom:12px;font-size:12px;color:var(--sub)}
 .ctr{display:flex;gap:8px;margin-bottom:8px}
+/* 분류 선택 버튼 + 묶음 메뉴 */
+.catbtn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:15px;text-align:left}
+.catbtn .sub{font-weight:600;font-size:13px}
+.catbtn b{flex:1}
+.catbtn .arr{color:var(--sub)}
+.catsheet{text-align:left}
+.catsheet .cg{font-size:13px;color:var(--sub);font-weight:700;margin:12px 0 2px}
+.catsheet .chips{padding:4px 0 0}
+.catsheet .chip small{font-weight:500;font-size:11px;color:var(--sub)}
+.catsheet .chip.on small{color:inherit}
 .ctr.c4 .btn{padding:8px 4px;font-size:14px;white-space:nowrap}
 .ctr.c4 .btn.nav{flex:0 0 46px}
 /* 휴대폰: 단어 카드·회화를 스크롤 없이 한 화면에 맞춤 (내용이 길면 카드 안에서만 스크롤) */
 html.vfit,body.vfit{overflow:hidden}
 body.vfit{padding-bottom:0;min-height:0}
 body.vfit .fc{margin:4px 0 8px}
-body.vfit .fc .inner{min-height:0;height:calc(100vh - 372px);height:calc(100dvh - 372px)}
+body.vfit .fc .inner{min-height:0;height:calc(100vh - 388px);height:calc(100dvh - 388px)}
 body.vfit .fc .face{overflow-y:auto;justify-content:safe center;padding:20px 16px}
-body.vfit .tcard.one{height:calc(100vh - 300px);height:calc(100dvh - 300px);overflow-y:auto;margin-bottom:8px}
+body.vfit .tcard.one{height:calc(100vh - 310px);height:calc(100dvh - 310px);overflow-y:auto;margin-bottom:8px}
 .tcard.one{padding:16px 14px}
 .tcard.one .tjp{font-size:22px}
 .tcard.one .tko{font-size:15px;margin-top:5px}
@@ -505,13 +515,13 @@ select{font-family:var(--font-ko)}
 
 <!-- ───────── 단어장 ───────── -->
 <section class="screen" id="scr-vocab">
-  <div class="chips" id="v-chips"></div>
   <div class="row" id="v-row" style="margin-bottom:10px">
     <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button></div>
     <button class="chip" id="v-unk">모르는 것만</button>
     <button class="chip" id="v-shf" title="섞기">🔀</button>
   </div>
   <div class="seg" id="v-front" style="margin-bottom:10px"><button data-f="jp">일본어 먼저</button><button data-f="ko">한글 먼저</button><button data-f="all">모두 보기</button></div>
+  <button class="catbtn" id="v-cat"></button>
   <div id="v-body"></div>
 </section>
 
@@ -2504,7 +2514,7 @@ function rebuildVocab(){V.list=V.shuffle?shuffle(vocabFiltered()):vocabFiltered(
 const D={cat:'전체',hideA:false,showAll:false,open:new Set(),idx:0};
 function renderTalk(){
   const list=TALKS.filter(t=>D.cat==='전체'||t.c===D.cat);
-  $('#v-chips').innerHTML=['전체',...TCATS].map(c=>`<button class="chip ${c===D.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('#v-cat').innerHTML=catBtnHtml(D.cat,list.length);
   const sent=(s,cls)=>`<div class="tbody"><div class="tjp jp">${esc(s.jp)}</div><div class="exr">${rubyHtml(s.kana,s.yomi,{all:D.showAll})}</div><div class="tko">${esc(s.ko)}</div></div>`;
   if(D.idx>=list.length)D.idx=0;
   const t=list[D.idx], hid=t&&D.hideA&&!D.open.has(t.i);
@@ -2514,6 +2524,19 @@ function renderTalk(){
       <div class="ctr"><button class="btn" data-tn="-1">◀ 이전</button><button class="btn" data-tn="1">다음 ▶</button></div>`
     :'<div class="empty">문장이 없습니다</div>');
 }
+/* 분류 묶음: 버튼을 누르면 묶음별 메뉴(바텀시트)가 열림 */
+const CAT_GROUPS=[['기초',['지시어','말투','인사','표현','숫자','시간']],['생활',['사람','음식','장소','사물','색','자연','위치','날씨','건강']],['품사',['동사','형용사','부사']],['여행',['여행','편의점','식당','교통','쇼핑','호텔']],['문법',['조사','어미','문형','접속']]];
+function catGroups(){
+  const used=new Set(CAT_GROUPS.flatMap(g=>g[1])), rest=CATS.filter(c=>!used.has(c));
+  return [...CAT_GROUPS.map(([n,cs])=>[n,cs.filter(c=>CATS.includes(c))]),...(rest.length?[['기타',rest]]:[])];
+}
+const wordCount=c=>WORDS.filter(w=>c==='전체'||w.cat===c).length;
+const catBtnHtml=(cat,n)=>`<span class="sub">분류</span><b>${esc(cat)} <span class="sub">${n}개</span></b><span class="arr">▾</span>`;
+function openCatSheet(groups,curCat,count,onPick){
+  openSheet(`<div class="catsheet"><div class="chips wrap"><button class="chip ${curCat==='전체'?'on':''}" data-pc="전체">전체 <small>${count('전체')}</small></button></div>${groups.map(([n,cs])=>
+    `${n?`<div class="cg">${n}</div>`:''}<div class="chips wrap">${cs.map(c=>`<button class="chip ${c===curCat?'on':''}" data-pc="${esc(c)}">${esc(c)} <small>${count(c)}</small></button>`).join('')}</div>`).join('')}</div>`);
+  $$('#sheet [data-pc]').forEach(b=>b.onclick=()=>{closeSheet();onPick(b.dataset.pc)});
+}
 function renderVocab(){
   if(!V.list)rebuildVocab();
   try{applyLock()}catch(e){}
@@ -2521,7 +2544,7 @@ function renderVocab(){
   const talk=V.mode==='talk', front=S.settings.vocabFront||'jp', koFirst=front==='ko', showAll=front==='all';
   $('#v-row').style.display=talk?'none':''; $('#v-front').style.display=V.mode==='card'?'':'none';
   if(talk){renderTalk();return}
-  $('#v-chips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===V.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('#v-cat').innerHTML=catBtnHtml(V.cat,wordCount(V.cat));
   $('#v-unk').classList.toggle('on',V.unknownOnly); $('#v-shf').classList.toggle('on',V.shuffle);
   $$('#v-front button').forEach(b=>b.classList.toggle('on',b.dataset.f===front));
   const body=$('#v-body');
@@ -2547,6 +2570,10 @@ function renderVocab(){
 }
 $('#scr-vocab').addEventListener('click',e=>{
   const rb=e.target.closest('.rb[data-tk]'); if(rb){toggleGloss(rb);return}
+  if(e.target.closest('#v-cat')){
+    if(V.mode==='talk')openCatSheet([['',TCATS]],D.cat,c=>TALKS.filter(t=>c==='전체'||t.c===c).length,c=>{D.cat=c;D.idx=0;D.open.clear();renderTalk()});
+    else openCatSheet(catGroups(),V.cat,wordCount,c=>{V.cat=c;rebuildVocab();renderVocab()});
+    return}
   const chip=e.target.closest('[data-c]'); if(chip){if(V.mode==='talk'){D.cat=chip.dataset.c;D.idx=0;D.open.clear();renderTalk()}else{V.cat=chip.dataset.c;rebuildVocab();renderVocab()}return}
   const seg=e.target.closest('#v-seg button'); if(seg){V.mode=V.wmode=seg.dataset.m;renderVocab();return}
   const tn=e.target.closest('[data-tn]'); if(tn){const n=TALKS.filter(t=>D.cat==='전체'||t.c===D.cat).length;if(n){D.idx=(D.idx+ +tn.dataset.tn+n)%n;D.open.clear();renderTalk()}return}
@@ -2590,7 +2617,7 @@ function renderQuizMenu(){
       <button class="btn" data-q="vjp">뜻 → 단어</button>
     </div>
     <h2>단어 퀴즈 범위</h2>
-    <div class="chips">${['전체',...CATS].map(c=>`<button class="chip ${c===Q.cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>`}
+    <button class="catbtn" data-qcat>${catBtnHtml(Q.cat,wordCount(Q.cat))}</button>`}
     ${weak?`<button class="btn block bad" style="margin-top:8px" data-q="weak">⚠️ 틀린 문제 복습 (${weak}개)</button>`:''}`;
   updateBack();
 }
@@ -2682,7 +2709,7 @@ $('#scr-quiz').addEventListener('click',e=>{
   const ch=e.target.closest('[data-ch]'); if(ch){if(Q.active&&!Q.answered)answer(+ch.dataset.ch);return}
   const qa=e.target.closest('[data-qa]');
   if(qa){const a=qa.dataset.qa;if(a==='next')nextQ();else if(a==='quit'||a==='menu')leaveRun('quiz',()=>{Q.active=false;renderQuizMenu()});else if(a==='retry')retryWrong();return}
-  const chip=e.target.closest('[data-c]'); if(chip){Q.cat=chip.dataset.c;renderQuizMenu()}
+  if(e.target.closest('[data-qcat]')){openCatSheet(catGroups(),Q.cat,wordCount,c=>{Q.cat=c;renderQuizMenu()});return}
 });
 
 /* ════════════════ 설정 ════════════════ */
