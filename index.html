@@ -87,6 +87,9 @@ h2:first-child{margin-top:0}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:38px;border-radius:9px;font-weight:600;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+/* 켜고 끄는 버튼 묶음 (모르는 것만·섞기): 모양은 seg와 같고 켜지면 파랗게 */
+.seg.tog button{white-space:nowrap;padding:0 6px}
+.seg.tog button.on{background:var(--accent);color:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
@@ -517,8 +520,7 @@ select{font-family:var(--font-ko)}
 <section class="screen" id="scr-vocab">
   <div class="row" id="v-row" style="margin-bottom:10px">
     <div class="seg grow" id="v-seg"><button data-m="card" class="on">카드</button><button data-m="list">목록</button></div>
-    <button class="chip" id="v-unk">모르는 것만</button>
-    <button class="chip" id="v-shf" title="섞기">🔀</button>
+    <div class="seg tog" style="flex:1.25"><button id="v-unk">모르는 것만</button><button id="v-shf">섞기</button></div>
   </div>
   <div class="seg" id="v-front" style="margin-bottom:10px"><button data-f="jp">일본어 먼저</button><button data-f="ko">한글 먼저</button><button data-f="all">모두 보기</button></div>
   <button class="catbtn" id="v-cat"></button>
