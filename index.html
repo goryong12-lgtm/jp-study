@@ -184,9 +184,17 @@ h2:first-child{margin-top:0}
 [data-layout="pad"] .epop{max-width:800px}
 .reps{display:flex;flex-wrap:wrap;gap:6px}
 .reps .chip{min-width:40px;justify-content:center;padding:6px 0;min-height:34px}
+.wopts[hidden]{display:none}
 .wopts{display:flex;gap:8px;justify-content:flex-end;margin:-6px 0 10px}
 .wopts .chip{font-size:13px;min-height:34px;padding:5px 12px}
-body.lock{overscroll-behavior:none}
+html.lock,body.lock{overflow:hidden;overscroll-behavior:none}
+/* 휴대폰: 쓰기 연습 화면이 스크롤 없이 한 화면에 들어오도록 쓰는 칸 크기를 화면 높이에 맞춤 */
+body.fit{padding-bottom:0;min-height:0}
+body.fit .note{max-width:min(380px,calc(100vh - 415px));max-width:min(380px,calc(100dvh - 415px));min-width:150px}
+body.fit .note.c2{max-width:min(380px,calc((100vh - 415px)*2));max-width:min(380px,calc((100dvh - 415px)*2));min-width:260px}
+body.fit .wcard{padding:8px 14px 6px;margin-bottom:8px}
+body.fit .wcard .picw{--s:68px}
+body.fit .bar{margin-bottom:8px}
 [data-layout="pad"] .wopts .chip{font-size:15px;min-height:40px}
 .wtools{display:flex;gap:8px;margin-bottom:8px}
 .wtools .btn{flex:1;min-height:44px;font-size:14px;padding:8px 6px}
@@ -2046,7 +2054,7 @@ function renderWriteSetup(){
       </div></div></div>
     <div class="opt"><div class="lbl">순서</div>${seg('order',[['seq','표 순서'],['shuffle','섞어서']])}</div>
     <div class="opt"><div class="lbl">방향</div>${seg('dir',[['ko2jp','한글 → 일어'],['jp2ko','일어 → 한글'],['mix','섞어서']])}</div>
-    <div class="chips wrap" style="padding-bottom:0"><button class="chip ${w.trace?'on':''}" data-wtrace>보고 따라 쓰기</button><button class="chip ${w.penOnly?'on':''}" data-wpen>펜으로만 쓰기</button><button class="chip ${w.lockScroll?'on':''}" data-wlock>스크롤 고정</button></div>
+    <div class="chips wrap" style="padding-bottom:0"><button class="chip ${w.trace?'on':''}" data-wtrace>보고 따라 쓰기</button><button class="chip ${w.penOnly?'on':''}" data-wpen>펜으로만 쓰기</button>${isPad()?`<button class="chip ${w.lockScroll?'on':''}" data-wlock>스크롤 고정</button>`:''}</div>
   </div>
   <button class="btn block primary" data-wa="start" ${n?'':'disabled'}>✍️ 시작 (${total}문제)</button>`;
 }
@@ -2071,17 +2079,15 @@ function renderWrite(){
   const reps=1, total=reps+(showRef?1:0);
   const cols=total<=2?total:reps<=2?3:isPad()?(reps<=3?3:reps<=8?4:5):3;
   const ansHtml=shown?`정답: ${esc(answer)}${!ko2jp?` <span class="sub">(${it.x.r})</span>`:''}${dup.length?` <span class="sub">같은 발음: ${dup.map(y=>kanaChar(y,it.s)).join(', ')}</span>`:''}`:'';
-  $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${reps>1?` · 노트 ${reps}번`:''}${w.trace?' · 따라 쓰기':''}</span><span>${W.i+1} / ${n}</span></div>
+  $('#write-body').innerHTML=`<div class="qhead"><span>${rangeLabel()}${reps>1?` · 노트 ${reps}번`:''}${w.trace?' · 따라 쓰기':''}</span><span>${w.trace?'':`⭕ ${W.ok} · ❌ ${W.wrong.length} · `}${W.i+1} / ${n}</span></div>
     <div class="bar"><i style="width:${W.i/n*100}%"></i></div>
-    <div class="wopts"><button class="chip ${w.penOnly?'on':''}" data-wpen title="손가락 터치 무시">✍️ 펜으로만</button><button class="chip ${w.lockScroll?'on':''}" data-wlock title="쓰는 동안 화면 고정">${w.lockScroll?'🔒':'🔓'} 스크롤 고정</button></div>
+    ${isPad()?'<div class="wopts">':'<div class="wopts" hidden>'}<button class="chip ${w.penOnly?'on':''}" data-wpen title="손가락 터치 무시">✍️ 펜으로만</button><button class="chip ${w.lockScroll?'on':''}" data-wlock title="쓰는 동안 화면 고정">${w.lockScroll?'🔒':'🔓'} 스크롤 고정</button></div>
     <div class="wcard"><div class="wrow"><div class="prompt ${ko2jp?'':'jp'}">${esc(prompt)}</div>${picHtml(jp,{noGlyph:ko2jp&&!shown,noName:!ko2jp&&!shown})}</div><div class="task">${hint}</div><div class="ans ${ko2jp?'jp':''}">${ansHtml}</div></div>
     <div class="note c${cols}">${showRef?'<div class="ncell ref"><canvas class="refc"></canvas><span class="ni">정답</span></div>':''}${Array.from({length:reps},(_,i)=>`<div class="ncell"><canvas data-ci="${i}"></canvas>${reps>1?`<span class="ni">${i+1}</span>`:''}</div>`).join('')}</div>
-    <div class="wtools"><button class="btn" data-wa="undo" title="되돌리기">↶ 취소</button><button class="btn ${W.tool==='eraser'?'primary':''}" data-wa="eraser" id="w-eraser">🧽 지우개</button>${shown?'':'<button class="btn" data-wa="reveal">정답 보기</button>'}</div>
-    ${shown
-      ?(w.trace?'<div class="wtools"><button class="btn primary" data-wa="next">다음 ▶</button></div>'
-               :'<div class="wtools"><button class="btn bad" data-wa="bad">❌ 틀렸어요</button><button class="btn ok" data-wa="good">✅ 맞았어요</button></div>')
-      :'<div class="wtools"><button class="btn" data-wa="skip">건너뛰기 ▶</button></div>'}
-    <div class="row" style="margin-top:4px"><button class="btn sm" data-wa="quit">그만두기</button><span class="sub grow" style="text-align:right">${w.trace?'':`맞음 ${W.ok} · 틀림 ${W.wrong.length}`}</span></div>`;
+    <div class="wtools"><button class="btn" data-wa="undo" title="되돌리기">↶ 취소</button><button class="btn ${W.tool==='eraser'?'primary':''}" data-wa="eraser" id="w-eraser">🧽 지우개</button><button class="btn" data-wa="skip">다음 ▶</button></div>
+    ${shown?(w.trace?'':'<div class="wtools"><button class="btn bad" data-wa="bad">❌ 틀렸어요</button><button class="btn ok" data-wa="good">✅ 맞았어요</button></div>')
+           :'<div class="wtools"><button class="btn" data-wa="reveal">정답 보기</button></div>'}`;
+  if(!isPad())window.scrollTo(0,0);
   setupPads(w.trace?answer:null,ko2jp,showRef?answer:null);
   applyLock();
 }
@@ -2154,9 +2160,10 @@ function drawCell(cell){
 }
 window.addEventListener('resize',()=>{if(cur==='write')resizePads()});
 /* 쓰는 동안 스크롤 고정: 연습 화면에서 손가락 스크롤을 막음 (펜 입력은 영향 없음) */
-const scrollLocked=()=>cur==='write'&&W.active&&!!WS().lockScroll;
+/* 휴대폰은 연습 중 항상 고정, 패드는 "스크롤 고정" 옵션을 따름 */
+const scrollLocked=()=>cur==='write'&&W.active&&(!isPad()||!!WS().lockScroll);
 document.addEventListener('touchmove',e=>{if(scrollLocked()&&e.touches&&e.touches.length===1)e.preventDefault()},{passive:false});
-function applyLock(){document.body.classList.toggle('lock',scrollLocked())}
+function applyLock(){const l=scrollLocked();document.body.classList.toggle('lock',l);document.documentElement.classList.toggle('lock',l);document.body.classList.toggle('fit',cur==='write'&&W.active&&!isPad())}
 function setWriteOpt(key,val){S.settings.write[key]=val;save();applyLock();
   const pen=$('#write-body [data-wpen]'),lock=$('#write-body [data-wlock]');
   if(pen)pen.classList.toggle('on',!!S.settings.write.penOnly);
