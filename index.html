@@ -270,6 +270,20 @@ body.fit .bar{margin-bottom:8px}
 .fc .st{position:absolute;top:12px;right:14px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:700}
 .fc .hint{position:absolute;bottom:12px;font-size:12px;color:var(--sub)}
 .ctr{display:flex;gap:8px;margin-bottom:8px}
+.ctr.c4 .btn{padding:8px 4px;font-size:14px;white-space:nowrap}
+.ctr.c4 .btn.nav{flex:0 0 46px}
+/* 휴대폰: 단어 카드·회화를 스크롤 없이 한 화면에 맞춤 (내용이 길면 카드 안에서만 스크롤) */
+html.vfit,body.vfit{overflow:hidden}
+body.vfit{padding-bottom:0;min-height:0}
+body.vfit .fc{margin:4px 0 8px}
+body.vfit .fc .inner{min-height:0;height:calc(100vh - 372px);height:calc(100dvh - 372px)}
+body.vfit .fc .face{overflow-y:auto;justify-content:safe center;padding:20px 16px}
+body.vfit .tcard.one{height:calc(100vh - 300px);height:calc(100dvh - 300px);overflow-y:auto;margin-bottom:8px}
+.tcard.one{padding:16px 14px}
+.tcard.one .tjp{font-size:22px}
+.tcard.one .tko{font-size:15px;margin-top:5px}
+.tcard.one .ruby{font-size:14px}
+.tcard.one .trow+.trow{margin-top:16px;padding-top:16px}
 .ctr .btn{flex:1}
 /* 단어 목록 */
 .vl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
@@ -2421,7 +2435,8 @@ window.addEventListener('resize',()=>{if(cur==='write')resizePads()});
 /* 휴대폰은 연습 중 항상 고정, 패드는 "스크롤 고정" 옵션을 따름 */
 const scrollLocked=()=>cur==='write'&&W.active&&(!isPad()||!!WS().lockScroll);
 document.addEventListener('touchmove',e=>{if(scrollLocked()&&e.touches&&e.touches.length===1)e.preventDefault()},{passive:false});
-function applyLock(){const l=scrollLocked();document.body.classList.toggle('lock',l);document.documentElement.classList.toggle('lock',l);document.body.classList.toggle('fit',cur==='write'&&W.active&&!isPad())}
+function applyLock(){const l=scrollLocked();document.body.classList.toggle('lock',l);document.documentElement.classList.toggle('lock',l);document.body.classList.toggle('fit',cur==='write'&&W.active&&!isPad());
+  const vf=cur==='vocab'&&!isPad()&&V.mode!=='list';document.body.classList.toggle('vfit',vf);document.documentElement.classList.toggle('vfit',vf);if(vf)window.scrollTo(0,0)}
 function setWriteOpt(key,val){S.settings.write[key]=val;save();applyLock();
   const pen=$('#write-body [data-wpen]'),lock=$('#write-body [data-wlock]');
   if(pen)pen.classList.toggle('on',!!S.settings.write.penOnly);
@@ -2486,19 +2501,22 @@ const V={cat:'전체',mode:'card',unknownOnly:false,shuffle:false,list:null,idx:
 function vocabFiltered(){return WORDS.filter(w=>(V.cat==='전체'||w.cat===V.cat)&&(!V.unknownOnly||!S.known[w.id]))}
 function rebuildVocab(){V.list=V.shuffle?shuffle(vocabFiltered()):vocabFiltered();V.idx=0;V.flipped=false}
 /* 회화 (질문 → 답) */
-const D={cat:'전체',hideA:false,showAll:false,open:new Set()};
+const D={cat:'전체',hideA:false,showAll:false,open:new Set(),idx:0};
 function renderTalk(){
   const list=TALKS.filter(t=>D.cat==='전체'||t.c===D.cat);
   $('#v-chips').innerHTML=['전체',...TCATS].map(c=>`<button class="chip ${c===D.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
   const sent=(s,cls)=>`<div class="tbody"><div class="tjp jp">${esc(s.jp)}</div><div class="exr">${rubyHtml(s.kana,s.yomi,{all:D.showAll})}</div><div class="tko">${esc(s.ko)}</div></div>`;
-  $('#v-body').innerHTML=`<div class="row" style="margin-bottom:6px;flex-wrap:wrap"><span class="sub grow">${list.length}개 · 단어를 누르면 뜻이 나옵니다</span><button class="chip ${D.showAll?'on':''}" data-tg="1">단어 뜻 모두 보기</button><button class="chip ${D.hideA?'on':''}" data-th="1">답 가리기</button></div>`+
-    (list.length?list.map(t=>{const hid=D.hideA&&!D.open.has(t.i);
-      return `<div class="tcard"><div class="trow q"><span class="tag">Q</span>${sent(t.q)}</div>
-        <div class="trow a ${hid?'hid':''}" data-ta="${t.i}"><span class="tag">A</span>${hid?'<div class="tbody">탭해서 답 보기 ▶</div>':sent(t.a)}</div></div>`}).join('')
+  if(D.idx>=list.length)D.idx=0;
+  const t=list[D.idx], hid=t&&D.hideA&&!D.open.has(t.i);
+  $('#v-body').innerHTML=`<div class="row" style="margin-bottom:6px"><span class="sub grow">${list.length?D.idx+1:0} / ${list.length}</span><button class="chip ${D.showAll?'on':''}" data-tg="1">단어 뜻</button><button class="chip ${D.hideA?'on':''}" data-th="1">답 가리기</button></div>`+
+    (t?`<div class="tcard one"><div class="trow q"><span class="tag">Q</span>${sent(t.q)}</div>
+        <div class="trow a ${hid?'hid':''}" data-ta="${t.i}"><span class="tag">A</span>${hid?'<div class="tbody">탭해서 답 보기 ▶</div>':sent(t.a)}</div></div>
+      <div class="ctr"><button class="btn" data-tn="-1">◀ 이전</button><button class="btn" data-tn="1">다음 ▶</button></div>`
     :'<div class="empty">문장이 없습니다</div>');
 }
 function renderVocab(){
   if(!V.list)rebuildVocab();
+  try{applyLock()}catch(e){}
   $$('#v-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.mode));
   const talk=V.mode==='talk', front=S.settings.vocabFront||'jp', koFirst=front==='ko', showAll=front==='all';
   $('#v-row').style.display=talk?'none':''; $('#v-front').style.display=V.mode==='card'?'':'none';
@@ -2525,13 +2543,13 @@ function renderVocab(){
       <div class="face front">${frontHtml}</div>
       <div class="face back">${full}</div>
     </div></div>
-    <div class="ctr"><button class="btn" data-v="prev">◀ 이전</button><button class="btn" data-v="next">다음 ▶</button></div>
-    <div class="ctr"><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button></div>`;
+    <div class="ctr c4"><button class="btn nav" data-v="prev">◀</button><button class="btn bad" data-v="unknown">❌ 몰라요</button><button class="btn ok" data-v="known">✅ 알아요</button><button class="btn nav" data-v="next">▶</button></div>`;
 }
 $('#scr-vocab').addEventListener('click',e=>{
   const rb=e.target.closest('.rb[data-tk]'); if(rb){toggleGloss(rb);return}
-  const chip=e.target.closest('[data-c]'); if(chip){if(V.mode==='talk'){D.cat=chip.dataset.c;D.open.clear();renderTalk()}else{V.cat=chip.dataset.c;rebuildVocab();renderVocab()}return}
+  const chip=e.target.closest('[data-c]'); if(chip){if(V.mode==='talk'){D.cat=chip.dataset.c;D.idx=0;D.open.clear();renderTalk()}else{V.cat=chip.dataset.c;rebuildVocab();renderVocab()}return}
   const seg=e.target.closest('#v-seg button'); if(seg){V.mode=V.wmode=seg.dataset.m;renderVocab();return}
+  const tn=e.target.closest('[data-tn]'); if(tn){const n=TALKS.filter(t=>D.cat==='전체'||t.c===D.cat).length;if(n){D.idx=(D.idx+ +tn.dataset.tn+n)%n;D.open.clear();renderTalk()}return}
   if(e.target.closest('[data-th]')){D.hideA=!D.hideA;D.open.clear();renderTalk();return}
   if(e.target.closest('[data-tg]')){D.showAll=!D.showAll;renderTalk();return}
   const spk=e.target.closest('[data-spk]'); if(spk){const [i,k]=spk.dataset.spk.split(':');const t=TALKS[+i];if(t)speak(t[k].jp,true);return}
